@@ -1,0 +1,554 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Graph Writing Studio</title>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+--bg:#f5f5f5;--bg2:#fff;--bg3:#e8e8e8;--bg4:#d0d0d0;
+--fg:#1a1a1a;--fg2:#555;--fg3:#888;
+--accent:#4a6fa5;--accent2:#6b8fc4;--accent-fg:#fff;
+--border:#d0d0d0;--shadow:0 2px 8px rgba(0,0,0,.1);
+--radius:6px;--transition:0.2s ease;
+}
+[data-theme="dark"]{
+--bg:#1a1a2e;--bg2:#16213e;--bg3:#0f3460;--bg4:#1a1a2e;
+--fg:#e0e0e0;--fg2:#aaa;--fg3:#777;
+--accent:#e94560;--accent2:#ff6b6b;--accent-fg:#fff;
+--border:#2a2a4a;--shadow:0 2px 8px rgba(0,0,0,.4);
+}
+html,body{height:100%;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;background:var(--bg);color:var(--fg);line-height:1.5}
+button{font-family:inherit;cursor:pointer;border:none;background:none;color:inherit;font-size:inherit}
+input,textarea{font-family:inherit;font-size:inherit;color:var(--fg);background:var(--bg);border:1px solid var(--border);border-radius:var(--radius);padding:8px 12px;outline:none;transition:border var(--transition)}
+input:focus,textarea:focus{border-color:var(--accent)}
+textarea{resize:vertical}
+
+/* Layout */
+#app{display:flex;height:100vh;overflow:hidden}
+#sidebar{width:260px;min-width:200px;background:var(--bg2);border-right:1px solid var(--border);display:flex;flex-direction:column;transition:width var(--transition)}
+#sidebar.collapsed{width:0;min-width:0;overflow:hidden;border:none}
+#main{flex:1;display:flex;flex-direction:column;overflow:hidden}
+
+/* Sidebar */
+.sidebar-header{padding:16px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--border)}
+.sidebar-header h2{font-size:14px;font-weight:600;letter-spacing:.5px;text-transform:uppercase;color:var(--fg2)}
+.sidebar-actions{display:flex;gap:4px}
+.icon-btn{width:32px;height:32px;display:flex;align-items:center;justify-content:center;border-radius:var(--radius);font-size:18px;transition:background var(--transition)}
+.icon-btn:hover{background:var(--bg3)}
+.project-list{flex:1;overflow-y:auto;padding:8px}
+.project-item{display:flex;align-items:center;padding:8px 12px;border-radius:var(--radius);cursor:pointer;transition:background var(--transition);gap:8px}
+.project-item:hover{background:var(--bg3)}
+.project-item.active{background:var(--accent);color:var(--accent-fg)}
+.project-item .name{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:14px}
+.project-item .delete-btn{opacity:0;font-size:14px;width:24px;height:24px;display:flex;align-items:center;justify-content:center;border-radius:50%;transition:all var(--transition)}
+.project-item:hover .delete-btn{opacity:.6}
+.project-item .delete-btn:hover{opacity:1;background:rgba(255,0,0,.15);color:#e44}
+.sidebar-footer{padding:12px 16px;border-top:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;font-size:12px;color:var(--fg3)}
+
+/* Top bar */
+#topbar{display:flex;align-items:center;padding:8px 16px;border-bottom:1px solid var(--border);background:var(--bg2);gap:8px;flex-shrink:0}
+#toggle-sidebar{font-size:20px}
+#project-title{font-size:16px;font-weight:600;flex:1}
+.stats{font-size:12px;color:var(--fg3);white-space:nowrap}
+#theme-toggle{font-size:20px}
+
+/* Phase tabs */
+#phase-tabs{display:flex;border-bottom:1px solid var(--border);background:var(--bg2);padding:0 16px;flex-shrink:0;overflow-x:auto}
+.phase-tab{padding:10px 16px;font-size:13px;font-weight:500;border-bottom:2px solid transparent;transition:all var(--transition);white-space:nowrap;display:flex;align-items:center;gap:6px}
+.phase-tab:hover{background:var(--bg3)}
+.phase-tab.active{border-bottom-color:var(--accent);color:var(--accent)}
+.phase-tab .phase-icon{font-size:16px}
+
+/* Workspace */
+#workspace{flex:1;display:flex;flex-direction:column;overflow:hidden;padding:16px;gap:12px}
+.agent-header{display:flex;align-items:center;gap:12px;flex-shrink:0}
+.agent-info{flex:1}
+.agent-info h3{font-size:15px;font-weight:600}
+.agent-info p{font-size:12px;color:var(--fg2)}
+.btn{padding:8px 16px;border-radius:var(--radius);font-size:13px;font-weight:500;transition:all var(--transition)}
+.btn-primary{background:var(--accent);color:var(--accent-fg)}
+.btn-primary:hover{background:var(--accent2)}
+.btn-secondary{border:1px solid var(--border);background:var(--bg2)}
+.btn-secondary:hover{background:var(--bg3)}
+
+.brief-area{flex-shrink:0}
+.brief-area label{display:block;font-size:12px;font-weight:500;margin-bottom:4px;color:var(--fg2)}
+.brief-area textarea{width:100%;height:80px}
+
+#editor-container{flex:1;display:flex;flex-direction:column;min-height:0}
+#editor-label{font-size:12px;font-weight:500;color:var(--fg2);margin-bottom:4px;display:flex;justify-content:space-between}
+#editor{flex:1;width:100%;border:1px solid var(--border);border-radius:var(--radius);padding:12px;font-size:14px;line-height:1.7;background:var(--bg2);resize:none;overflow-y:auto}
+
+.chain-bar{display:flex;gap:8px;flex-shrink:0;flex-wrap:wrap}
+.chain-bar .btn{font-size:12px;padding:6px 12px}
+
+/* Empty state */
+.empty-state{display:flex;flex-direction:column;align-items:center;justify-content:center;flex:1;color:var(--fg3);text-align:center;gap:12px}
+.empty-state .icon{font-size:48px}
+.empty-state p{font-size:14px}
+
+/* Modal */
+.modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,.4);display:flex;align-items:center;justify-content:center;z-index:100;opacity:0;pointer-events:none;transition:opacity var(--transition)}
+.modal-overlay.show{opacity:1;pointer-events:auto}
+.modal{background:var(--bg2);border-radius:calc(var(--radius)*2);padding:24px;min-width:320px;max-width:90vw;box-shadow:var(--shadow)}
+.modal h3{margin-bottom:16px;font-size:16px}
+.modal input{width:100%;margin-bottom:16px}
+.modal-actions{display:flex;gap:8px;justify-content:flex-end}
+
+/* Scrollbar */
+::-webkit-scrollbar{width:6px;height:6px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:var(--border);border-radius:3px}
+::-webkit-scrollbar-thumb:hover{background:var(--fg3)}
+
+/* Responsive */
+@media(max-width:768px){
+#sidebar{position:fixed;z-index:50;height:100%;box-shadow:var(--shadow)}
+#sidebar.collapsed{width:0}
+}
+
+/* Animation for agent output */
+@keyframes fadeIn{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+.fade-in{animation:fadeIn .3s ease}
+
+/* Toast */
+#toast{position:fixed;bottom:20px;right:20px;background:var(--accent);color:var(--accent-fg);padding:10px 20px;border-radius:var(--radius);font-size:13px;opacity:0;transform:translateY(10px);transition:all .3s ease;pointer-events:none;z-index:200}
+#toast.show{opacity:1;transform:none}
+</style>
+</head>
+<body>
+<div id="app">
+  <aside id="sidebar">
+    <div class="sidebar-header">
+      <h2>Projects</h2>
+      <div class="sidebar-actions">
+        <button class="icon-btn" id="new-project-btn" title="New project">+</button>
+      </div>
+    </div>
+    <div class="project-list" id="project-list"></div>
+    <div class="sidebar-footer">
+      <span>Graph Writing Studio</span>
+      <span id="project-count">0 projects</span>
+    </div>
+  </aside>
+  <div id="main">
+    <div id="topbar">
+      <button class="icon-btn" id="toggle-sidebar" title="Toggle sidebar">&#9776;</button>
+      <span id="project-title">No Project Selected</span>
+      <span class="stats" id="stats"></span>
+      <button class="icon-btn" id="theme-toggle" title="Toggle theme">&#9790;</button>
+    </div>
+    <div id="phase-tabs"></div>
+    <div id="workspace">
+      <div class="empty-state" id="empty-state">
+        <div class="icon">&#9998;</div>
+        <p>Create or select a project to begin writing</p>
+        <button class="btn btn-primary" id="empty-new-btn">+ New Project</button>
+      </div>
+    </div>
+  </div>
+</div>
+<div class="modal-overlay" id="modal-overlay">
+  <div class="modal" id="modal"></div>
+</div>
+<div id="toast"></div>
+
+<script>
+(function(){
+"use strict";
+
+const PHASES = [
+  {id:"strategist",name:"Strategist",icon:"\u{1F9ED}",desc:"Generate high-level ideas, themes, and angles",briefLabel:"Strategy brief (topic, genre, audience, goals)"},
+  {id:"outliner",name:"Outliner",icon:"\u{1F4CB}",desc:"Expand into structured outlines, beats, or chapter summaries",briefLabel:"Outline instructions (structure type, depth, focus areas)"},
+  {id:"drafter",name:"Drafter",icon:"✍️",desc:"Produce full draft sections based on the outline",briefLabel:"Drafting notes (tone, POV, style preferences)"},
+  {id:"editor",name:"Editor",icon:"\u{1F50D}",desc:"Improve clarity, tone, and flow; suggest rewrites",briefLabel:"Editing focus (clarity, conciseness, voice, pacing)"},
+  {id:"polisher",name:"Polisher",icon:"✨",desc:"Final proofread, grammar, style consistency",briefLabel:"Polish instructions (formality level, style guide notes)"}
+];
+
+const STORAGE_KEY = "gws_data";
+let state = {projects:{},activeProject:null,activePhase:"strategist",theme:"light"};
+
+function load(){
+  try{
+    const d=localStorage.getItem(STORAGE_KEY);
+    if(d){const p=JSON.parse(d);Object.assign(state,p)}
+  }catch(e){console.warn("Load failed",e)}
+  if(state.theme==="dark")document.documentElement.setAttribute("data-theme","dark");
+}
+
+function save(){
+  try{localStorage.setItem(STORAGE_KEY,JSON.stringify(state))}catch(e){console.warn("Save failed",e)}
+}
+
+function toast(msg){
+  const t=document.getElementById("toast");t.textContent=msg;t.classList.add("show");
+  setTimeout(()=>t.classList.remove("show"),2000);
+}
+
+function showModal(html,onMount){
+  const o=document.getElementById("modal-overlay"),m=document.getElementById("modal");
+  m.innerHTML=html;o.classList.add("show");
+  if(onMount)onMount(m);
+  o.onclick=e=>{if(e.target===o)hideModal()};
+}
+
+function hideModal(){document.getElementById("modal-overlay").classList.remove("show")}
+
+function createProject(name){
+  const id="p_"+Date.now();
+  state.projects[id]={id,name,created:Date.now(),phases:{}};
+  PHASES.forEach(p=>{state.projects[id].phases[p.id]={brief:"",content:""}});
+  state.activeProject=id;
+  save();render();toast("Project created");
+}
+
+function renameProject(id,name){
+  if(state.projects[id]){state.projects[id].name=name;save();render();toast("Renamed")}
+}
+
+function deleteProject(id){
+  if(!state.projects[id])return;
+  delete state.projects[id];
+  if(state.activeProject===id){
+    const keys=Object.keys(state.projects);
+    state.activeProject=keys.length?keys[0]:null;
+  }
+  save();render();toast("Project deleted");
+}
+
+function getProject(){return state.activeProject?state.projects[state.activeProject]:null}
+
+function getPhaseData(){
+  const p=getProject();
+  return p?p.phases[state.activePhase]:{brief:"",content:""};
+}
+
+function countWords(t){return t.trim()?t.trim().split(/\s+/).length:0}
+
+function showNewProjectModal(){
+  showModal(`<h3>New Project</h3><input id="mp-name" placeholder="Project name" autofocus/><div class="modal-actions"><button class="btn btn-secondary" id="mp-cancel">Cancel</button><button class="btn btn-primary" id="mp-ok">Create</button></div>`,m=>{
+    const inp=m.querySelector("#mp-name");
+    m.querySelector("#mp-cancel").onclick=hideModal;
+    m.querySelector("#mp-ok").onclick=()=>{const n=inp.value.trim();if(n){createProject(n);hideModal()}};
+    inp.onkeydown=e=>{if(e.key==="Enter"){const n=inp.value.trim();if(n){createProject(n);hideModal()}}};
+    setTimeout(()=>inp.focus(),50);
+  });
+}
+
+function showRenameModal(id){
+  const proj=state.projects[id];if(!proj)return;
+  showModal(`<h3>Rename Project</h3><input id="mp-name" value="${proj.name.replace(/"/g,'&quot;')}" autofocus/><div class="modal-actions"><button class="btn btn-secondary" id="mp-cancel">Cancel</button><button class="btn btn-primary" id="mp-ok">Rename</button></div>`,m=>{
+    const inp=m.querySelector("#mp-name");
+    m.querySelector("#mp-cancel").onclick=hideModal;
+    m.querySelector("#mp-ok").onclick=()=>{const n=inp.value.trim();if(n){renameProject(id,n);hideModal()}};
+    inp.onkeydown=e=>{if(e.key==="Enter"){const n=inp.value.trim();if(n){renameProject(id,n);hideModal()}}};
+    setTimeout(()=>{inp.focus();inp.select()},50);
+  });
+}
+
+function confirmDelete(id){
+  const proj=state.projects[id];if(!proj)return;
+  showModal(`<h3>Delete Project?</h3><p style="margin-bottom:16px;color:var(--fg2);font-size:14px">Are you sure you want to delete "<strong>${proj.name.replace(/</g,'&lt;')}</strong>"? This cannot be undone.</p><div class="modal-actions"><button class="btn btn-secondary" id="mp-cancel">Cancel</button><button class="btn btn-primary" id="mp-ok" style="background:#e44">Delete</button></div>`,m=>{
+    m.querySelector("#mp-cancel").onclick=hideModal;
+    m.querySelector("#mp-ok").onclick=()=>{deleteProject(id);hideModal()};
+  });
+}
+
+/* ---- Agent Simulation ---- */
+
+const templates = {
+  strategist: {
+    angles: ["Consider exploring this from a character-driven perspective","A thematic approach focusing on transformation could work well","Try grounding the narrative in a specific time and place","What if you approached this through an unreliable narrator?","Contrast between expectation and reality could drive the narrative","Exploring the tension between individual and community adds depth"],
+    themes: ["Identity and self-discovery","Power and its corrupting influence","The search for belonging","Tradition versus progress","Memory and its unreliability","Redemption through sacrifice","The cost of ambition","Nature versus nurture"],
+    structures: ["Three-act structure with a midpoint reversal","Episodic vignettes that build toward a revelation","Dual timelines converging at the climax","Frame narrative with embedded stories","In medias res opening with gradual backstory","Circular structure returning to the opening image"],
+    hooks: ["Open with a provocative question that challenges assumptions","Begin in the middle of action to create immediate tension","Start with a vivid sensory detail that establishes mood","Lead with a surprising statistic or little-known fact","Open with dialogue that reveals character and conflict"]
+  },
+  outliner: {
+    acts: ["Setup: Establish the world, characters, and central tension","Rising Action: Complications escalate, stakes increase","Climax: The central conflict reaches its peak","Falling Action: Consequences unfold, threads begin resolving","Resolution: New equilibrium is established"],
+    beats: ["Inciting incident that disrupts the status quo","First major decision point for the protagonist","Midpoint revelation that reframes the conflict","Dark moment where all seems lost","Final confrontation with the central antagonist/obstacle"],
+    transitions: ["This section bridges the emotional shift from","Building on the previous scene's momentum,","Contrasting with what came before,","Deepening the subplot introduced earlier,","Raising the stakes established in"]
+  },
+  drafter: {
+    openers: ["The morning arrived with a weight that settled into every corner of the room.","Something had shifted, though no one could say precisely when it began.","They had agreed not to speak of it, and for a while, that had been enough.","The letter sat unopened on the table for three days before anyone touched it.","Rain fell in sheets against the windows, blurring the boundary between inside and out."],
+    connectors: ["And yet, beneath the surface,","What no one anticipated was","The truth, when it finally surfaced,","In the silence that followed,","It was only later that"],
+    closers: ["But some doors, once opened, refuse to close again.","The silence that settled between them said everything words could not.","And in that moment, the shape of everything that would follow became clear.","They both knew nothing would be quite the same after this.","What remained was not an answer, but a better question."]
+  },
+  editor: {
+    clarity: ["Consider breaking this long sentence into two for clarity.","The subject of this sentence is buried — try leading with the main actor.","This paragraph juggles too many ideas; split it by theme.","Replace the abstract noun with a concrete image.","The passive voice here weakens the impact — try active construction."],
+    pacing: ["This section moves too quickly — add a beat of reflection.","The pacing drags here; cut or compress the exposition.","Add a line of white space to let the reader breathe.","This dialogue exchange could be tightened — cut the attributions where speaker is clear.","Vary sentence length in this paragraph to create rhythm."],
+    voice: ["The tone shifts unexpectedly here — maintain the established register.","This phrasing feels out of character for the narrator.","The word choice here is too formal for the established voice.","Add a sensory detail to ground this abstract passage.","This metaphor clashes with the imagery pattern you've established."]
+  },
+  polisher: {
+    grammar: ["Watch for comma splices — use a semicolon or conjunction.","Ensure consistent tense throughout the passage.","Check subject-verb agreement in complex sentences.","Verify parallel structure in lists and series.","Watch for dangling modifiers at the start of sentences."],
+    style: ["Eliminate unnecessary adverbs — choose stronger verbs instead.","Replace clichés with fresh, specific language.","Check for unintentional word repetition within paragraphs.","Ensure consistent formatting of numbers, dates, and names.","Verify consistent use of serial commas throughout."],
+    final: ["Read the piece aloud to catch awkward rhythms.","Check that the opening and closing echo each other.","Verify all proper nouns are spelled consistently.","Ensure paragraph breaks occur at natural thought transitions.","Confirm the title accurately reflects the final content."]
+  }
+};
+
+function pick(arr){return arr[Math.floor(Math.random()*arr.length)]}
+function shuffle(arr){const a=[...arr];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+function extractKeywords(text){
+  const stops=new Set(["the","a","an","and","or","but","in","on","at","to","for","of","is","it","this","that","with","as","by","from","was","were","be","been","are","have","has","had","do","does","did","will","would","could","should","may","might","can","not","no","so","if","then","than","more","very","just","about","into","over","also","its","my","your","their","our","his","her","its","all","each","every","some","any","few","many","much","most","other","new","old","one","two"]);
+  return text.toLowerCase().replace(/[^a-z\s]/g,"").split(/\s+/).filter(w=>w.length>3&&!stops.has(w));
+}
+function topKeywords(text,n){
+  const kw=extractKeywords(text),freq={};
+  kw.forEach(w=>{freq[w]=(freq[w]||0)+1});
+  return Object.entries(freq).sort((a,b)=>b[1]-a[1]).slice(0,n).map(e=>e[0]);
+}
+
+function runStrategist(brief,existing){
+  const kw=topKeywords(brief+" "+existing,5);
+  const topic=kw.length?kw.slice(0,3).join(", "):"your chosen topic";
+  let out=`\u{1F9ED} STRATEGY REPORT\n${"=".repeat(40)}\n\n`;
+  out+=`\u{1F3AF} TOPIC FOCUS: ${topic}\n\n`;
+  out+=`\u{1F4A1} KEY THEMES:\n`;
+  shuffle(templates.strategist.themes).slice(0,3).forEach((t,i)=>{out+=`  ${i+1}. ${t}\n`});
+  out+=`\n\u{1F50E} ANGLES TO EXPLORE:\n`;
+  shuffle(templates.strategist.angles).slice(0,3).forEach((a,i)=>{out+=`  ${i+1}. ${a}\n`});
+  if(kw.length>1)out+=`  ${4}. The relationship between "${kw[0]}" and "${kw[1]}" could reveal unexpected tensions\n`;
+  out+=`\n\u{1F3D7}️ SUGGESTED STRUCTURE:\n  ${pick(templates.strategist.structures)}\n`;
+  out+=`\n\u{1F3A3} OPENING HOOK:\n  ${pick(templates.strategist.hooks)}\n`;
+  out+=`\n\u{1F4DD} NEXT STEP: Move to the Outliner to expand these ideas into a structured outline.\n`;
+  return out;
+}
+
+function runOutliner(brief,existing){
+  const kw=topKeywords(brief+" "+existing,6);
+  const sections=Math.max(3,Math.min(7,Math.floor(Math.random()*5)+3));
+  let out=`\u{1F4CB} OUTLINE\n${"=".repeat(40)}\n\n`;
+  out+=`Working Title: ${kw.length>=2?kw.slice(0,3).map(w=>w.charAt(0).toUpperCase()+w.slice(1)).join(" "):"Untitled Draft"}\n\n`;
+  const acts=shuffle(templates.outliner.acts);
+  for(let i=0;i<sections;i++){
+    const num=i+1;
+    out+=`${"#".repeat(2)} Section ${num}`;
+    if(i<acts.length)out+=`: ${acts[i].split(":")[0]}`;
+    out+=`\n`;
+    if(i<acts.length)out+=`  Purpose: ${acts[i]}\n`;
+    const beat=templates.outliner.beats[i%templates.outliner.beats.length];
+    out+=`  Key Beat: ${beat}\n`;
+    if(kw[i%kw.length])out+=`  Focus: Develop the concept of "${kw[i%kw.length]}"\n`;
+    const trans=templates.outliner.transitions[i%templates.outliner.transitions.length];
+    if(i>0)out+=`  Transition: ${trans} Section ${num-1}\n`;
+    out+=`  Est. Length: ${Math.floor(Math.random()*800+400)} words\n\n`;
+  }
+  out+=`TOTAL ESTIMATED LENGTH: ${sections*600}-${sections*900} words\n\n`;
+  out+=`\u{1F4DD} NEXT STEP: Move to the Drafter to produce full prose for each section.\n`;
+  return out;
+}
+
+function runDrafter(brief,existing){
+  const kw=topKeywords(brief+" "+existing,5);
+  const t=templates.drafter;
+  let paragraphs=[];
+  paragraphs.push(pick(t.openers));
+  const sentenceSeed=kw.length?kw:["the moment","the choice","the silence"];
+  for(let i=0;i<3;i++){
+    let p="";
+    p+=pick(t.connectors)+" ";
+    p+=`the weight of ${pick(sentenceSeed)} became impossible to ignore. `;
+    p+=`There was something about ${pick(sentenceSeed)} that demanded attention, `;
+    p+=`a quality that shifted the atmosphere in ways both subtle and undeniable. `;
+    if(kw.length>1)p+=`The connection between ${kw[0]} and ${kw[Math.min(1,kw.length-1)]} grew clearer with each passing moment. `;
+    p+=`What had once seemed straightforward now revealed layers of complexity that no one had anticipated.`;
+    paragraphs.push(p);
+  }
+  paragraphs.push(pick(t.closers));
+  let out=`✍️ DRAFT\n${"=".repeat(40)}\n\n`;
+  out+=paragraphs.join("\n\n");
+  out+=`\n\n---\n[Draft: ${countWords(paragraphs.join(" "))} words | ${paragraphs.length} paragraphs]\n`;
+  out+=`\n\u{1F4DD} NEXT STEP: Move to the Editor to refine clarity, tone, and flow.\n`;
+  return out;
+}
+
+function runEditor(brief,existing){
+  const sentences=existing.split(/(?<=[.!?])\s+/).filter(s=>s.trim().length>0);
+  let out=`\u{1F50D} EDITORIAL REVIEW\n${"=".repeat(40)}\n\n`;
+  if(sentences.length<2){
+    out+=`[No substantial content to edit. Write or import content first, then run the Editor.]\n\n`;
+    out+=`GENERAL SUGGESTIONS:\n`;
+    shuffle(templates.editor.clarity).slice(0,3).forEach((c,i)=>{out+=`  ${i+1}. ${c}\n`});
+    return out;
+  }
+  out+=`ANALYZED: ${sentences.length} sentences, ${countWords(existing)} words\n\n`;
+  out+=`\u{1F4AC} CLARITY NOTES:\n`;
+  shuffle(templates.editor.clarity).slice(0,2).forEach((c,i)=>{
+    const target=sentences[Math.floor(Math.random()*sentences.length)];
+    const preview=target.length>60?target.substring(0,60)+"...":target;
+    out+=`  ${i+1}. Near "${preview}": ${c}\n`;
+  });
+  out+=`\n⏱️ PACING NOTES:\n`;
+  shuffle(templates.editor.pacing).slice(0,2).forEach((p,i)=>{out+=`  ${i+1}. ${p}\n`});
+  out+=`\n\u{1F3A4} VOICE NOTES:\n`;
+  shuffle(templates.editor.voice).slice(0,2).forEach((v,i)=>{out+=`  ${i+1}. ${v}\n`});
+  const avgLen=existing.length/sentences.length;
+  out+=`\n\u{1F4CA} METRICS:\n`;
+  out+=`  Avg sentence length: ${Math.round(avgLen)} chars (${avgLen>120?"long — consider breaking up":"good range"})\n`;
+  out+=`  Paragraph count: ${existing.split(/\n\s*\n/).length}\n`;
+  const repeats=topKeywords(existing,3);
+  if(repeats.length)out+=`  Most repeated words: ${repeats.join(", ")}\n`;
+  out+=`\n\u{1F4DD} NEXT STEP: Apply these suggestions, then move to the Polisher for final cleanup.\n`;
+  return out;
+}
+
+function runPolisher(brief,existing){
+  let out=`✨ POLISH REPORT\n${"=".repeat(40)}\n\n`;
+  if(countWords(existing)<5){
+    out+=`[Not enough content to polish. Write your draft first.]\n`;return out;
+  }
+  out+=`\u{1F524} GRAMMAR CHECK:\n`;
+  shuffle(templates.polisher.grammar).slice(0,3).forEach((g,i)=>{out+=`  ${i+1}. ${g}\n`});
+  out+=`\n\u{1F3A8} STYLE REFINEMENTS:\n`;
+  shuffle(templates.polisher.style).slice(0,3).forEach((s,i)=>{out+=`  ${i+1}. ${s}\n`});
+  out+=`\n✅ FINAL CHECKLIST:\n`;
+  shuffle(templates.polisher.final).slice(0,3).forEach((f,i)=>{out+=`  □ ${f}\n`});
+  let polished=existing;
+  polished=polished.replace(/\b(very|really|quite|rather|somewhat|fairly|pretty much)\s+/gi,(m)=>{return""});
+  polished=polished.replace(/\s{2,}/g," ");
+  polished=polished.replace(/(^|\.\s+)([a-z])/g,(m,p,c)=>p+c.toUpperCase());
+  const removed=existing.length-polished.length;
+  if(removed>0){
+    out+=`\n\u{1F9F9} AUTO-CLEANED:\n`;
+    out+=`  Removed ${removed} characters of filler words and extra whitespace.\n`;
+    out+=`\n--- POLISHED VERSION ---\n\n${polished}\n`;
+  }
+  out+=`\n\u{1F389} Your piece is ready for final review!\n`;
+  return out;
+}
+
+const agents={strategist:runStrategist,outliner:runOutliner,drafter:runDrafter,editor:runEditor,polisher:runPolisher};
+
+/* ---- Rendering ---- */
+
+function renderSidebar(){
+  const list=document.getElementById("project-list");
+  const ids=Object.keys(state.projects).sort((a,b)=>state.projects[b].created-state.projects[a].created);
+  document.getElementById("project-count").textContent=ids.length+" project"+(ids.length!==1?"s":"");
+  if(!ids.length){list.innerHTML=`<div class="empty-state" style="padding:24px"><p style="font-size:13px">No projects yet</p></div>`;return}
+  list.innerHTML=ids.map(id=>{
+    const p=state.projects[id];
+    return`<div class="project-item${state.activeProject===id?" active":""}" data-id="${id}"><span class="name" title="${p.name.replace(/"/g,'&quot;')}">${p.name.replace(/</g,'&lt;')}</span><button class="delete-btn" data-del="${id}" title="Delete">×</button></div>`;
+  }).join("");
+  list.querySelectorAll(".project-item").forEach(el=>{
+    el.onclick=e=>{
+      if(e.target.dataset.del){confirmDelete(e.target.dataset.del);return}
+      state.activeProject=el.dataset.id;save();render();
+    };
+    el.ondblclick=e=>{if(!e.target.dataset.del)showRenameModal(el.dataset.id)};
+  });
+}
+
+function renderTabs(){
+  const tabs=document.getElementById("phase-tabs");
+  if(!getProject()){tabs.innerHTML="";return}
+  tabs.innerHTML=PHASES.map(p=>`<button class="phase-tab${state.activePhase===p.id?" active":""}" data-phase="${p.id}"><span class="phase-icon">${p.icon}</span>${p.name}</button>`).join("");
+  tabs.querySelectorAll(".phase-tab").forEach(el=>{
+    el.onclick=()=>{state.activePhase=el.dataset.phase;save();renderWorkspace()};
+  });
+}
+
+function renderWorkspace(){
+  const ws=document.getElementById("workspace");
+  const proj=getProject();
+  const title=document.getElementById("project-title");
+  const statsEl=document.getElementById("stats");
+  if(!proj){
+    title.textContent="No Project Selected";statsEl.textContent="";
+    ws.innerHTML=`<div class="empty-state" id="empty-state"><div class="icon">&#9998;</div><p>Create or select a project to begin writing</p><button class="btn btn-primary" id="empty-new-btn">+ New Project</button></div>`;
+    document.getElementById("empty-new-btn").onclick=showNewProjectModal;
+    return;
+  }
+  title.textContent=proj.name;
+  const phase=PHASES.find(p=>p.id===state.activePhase);
+  const data=getPhaseData();
+  const phaseIdx=PHASES.findIndex(p=>p.id===state.activePhase);
+  const nextPhase=phaseIdx<PHASES.length-1?PHASES[phaseIdx+1]:null;
+  const prevPhase=phaseIdx>0?PHASES[phaseIdx-1]:null;
+
+  ws.innerHTML=`
+    <div class="agent-header fade-in">
+      <div class="agent-info"><h3>${phase.icon} ${phase.name} Agent</h3><p>${phase.desc}</p></div>
+      <button class="btn btn-primary" id="run-agent">▶ Run ${phase.name}</button>
+    </div>
+    <div class="brief-area fade-in">
+      <label>${phase.briefLabel}</label>
+      <textarea id="brief" placeholder="Enter instructions for the ${phase.name} agent...">${data.brief.replace(/</g,'&lt;')}</textarea>
+    </div>
+    <div id="editor-container" class="fade-in">
+      <div id="editor-label"><span>${phase.name} Output</span><span id="wc"></span></div>
+      <textarea id="editor" placeholder="Agent output will appear here. You can also type directly...">${data.content.replace(/</g,'&lt;')}</textarea>
+    </div>
+    <div class="chain-bar fade-in">
+      ${prevPhase?`<button class="btn btn-secondary" id="chain-prev">← Pull from ${prevPhase.name}</button>`:""}
+      ${nextPhase?`<button class="btn btn-secondary" id="chain-next">Send to ${nextPhase.name} →</button>`:""}
+      <button class="btn btn-secondary" id="clear-editor">Clear</button>
+    </div>`;
+
+  const briefEl=ws.querySelector("#brief");
+  const editorEl=ws.querySelector("#editor");
+
+  function updateStats(){
+    const wc=countWords(editorEl.value);
+    const cc=editorEl.value.length;
+    document.getElementById("wc").textContent=`${wc} words | ${cc} chars`;
+    statsEl.textContent=`${phase.name} | ${wc} words`;
+  }
+  updateStats();
+
+  briefEl.oninput=()=>{data.brief=briefEl.value;save()};
+  editorEl.oninput=()=>{data.content=editorEl.value;save();updateStats()};
+
+  ws.querySelector("#run-agent").onclick=()=>{
+    const result=agents[state.activePhase](data.brief,data.content);
+    editorEl.value=result;data.content=result;save();updateStats();
+    editorEl.classList.remove("fade-in");void editorEl.offsetWidth;editorEl.classList.add("fade-in");
+    toast(`${phase.name} agent complete`);
+  };
+
+  const prevBtn=ws.querySelector("#chain-prev");
+  if(prevBtn)prevBtn.onclick=()=>{
+    const pd=proj.phases[prevPhase.id];
+    if(!pd.content){toast("No content in "+prevPhase.name);return}
+    editorEl.value=pd.content;data.content=pd.content;save();updateStats();
+    toast(`Pulled content from ${prevPhase.name}`);
+  };
+
+  const nextBtn=ws.querySelector("#chain-next");
+  if(nextBtn)nextBtn.onclick=()=>{
+    if(!data.content){toast("Nothing to send");return}
+    proj.phases[nextPhase.id].content=data.content;save();
+    state.activePhase=nextPhase.id;save();render();
+    toast(`Sent to ${nextPhase.name}`);
+  };
+
+  ws.querySelector("#clear-editor").onclick=()=>{
+    if(editorEl.value&&!confirm("Clear editor content?"))return;
+    editorEl.value="";data.content="";save();updateStats();
+  };
+}
+
+function render(){renderSidebar();renderTabs();renderWorkspace()}
+
+/* ---- Events ---- */
+document.getElementById("new-project-btn").onclick=showNewProjectModal;
+document.getElementById("toggle-sidebar").onclick=()=>document.getElementById("sidebar").classList.toggle("collapsed");
+document.getElementById("theme-toggle").onclick=()=>{
+  state.theme=state.theme==="light"?"dark":"light";
+  if(state.theme==="dark")document.documentElement.setAttribute("data-theme","dark");
+  else document.documentElement.removeAttribute("data-theme");
+  document.getElementById("theme-toggle").innerHTML=state.theme==="dark"?"&#9788;":"&#9790;";
+  save();
+};
+
+/* Init */
+load();
+if(state.theme==="dark")document.getElementById("theme-toggle").innerHTML="&#9788;";
+render();
+document.getElementById("empty-new-btn")?.addEventListener("click",showNewProjectModal);
+
+})();
+</script>
+</body>
+</html>
