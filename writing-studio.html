@@ -13,6 +13,7 @@
 --border:#d0d0d0;--shadow:0 2px 8px rgba(0,0,0,.1);
 --radius:6px;--transition:0.2s ease;
 --success:#3a9d5c;--warning:#d4a932;--danger:#d44;
+--ctx-bg:#f0f4f8;
 }
 [data-theme="dark"]{
 --bg:#1a1a2e;--bg2:#16213e;--bg3:#0f3460;--bg4:#1a1a2e;
@@ -20,87 +21,126 @@
 --accent:#e94560;--accent2:#ff6b6b;--accent-fg:#fff;
 --border:#2a2a4a;--shadow:0 2px 8px rgba(0,0,0,.4);
 --success:#4aba6a;--warning:#e4b942;--danger:#ff6b6b;
+--ctx-bg:#1a1a3e;
 }
 html,body{height:100%;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;background:var(--bg);color:var(--fg);line-height:1.5}
 button{font-family:inherit;cursor:pointer;border:none;background:none;color:inherit;font-size:inherit}
-input,textarea{font-family:inherit;font-size:inherit;color:var(--fg);background:var(--bg);border:1px solid var(--border);border-radius:var(--radius);padding:8px 12px;outline:none;transition:border var(--transition)}
-input:focus,textarea:focus{border-color:var(--accent)}
+input,textarea,select{font-family:inherit;font-size:inherit;color:var(--fg);background:var(--bg);border:1px solid var(--border);border-radius:var(--radius);padding:8px 12px;outline:none;transition:border var(--transition)}
+input:focus,textarea:focus,select:focus{border-color:var(--accent)}
 textarea{resize:vertical}
+select{cursor:pointer}
 
 #app{display:flex;height:100vh;overflow:hidden}
-#sidebar{width:260px;min-width:200px;background:var(--bg2);border-right:1px solid var(--border);display:flex;flex-direction:column;transition:width var(--transition)}
-#sidebar.collapsed{width:0;min-width:0;overflow:hidden;border:none}
-#main{flex:1;display:flex;flex-direction:column;overflow:hidden}
 
-.sidebar-header{padding:16px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--border)}
-.sidebar-header h2{font-size:14px;font-weight:600;letter-spacing:.5px;text-transform:uppercase;color:var(--fg2)}
-.sidebar-actions{display:flex;gap:4px}
-.icon-btn{width:32px;height:32px;display:flex;align-items:center;justify-content:center;border-radius:var(--radius);font-size:18px;transition:background var(--transition)}
+/* Sidebar */
+#sidebar{width:260px;min-width:200px;background:var(--bg2);border-right:1px solid var(--border);display:flex;flex-direction:column;transition:width var(--transition);flex-shrink:0}
+#sidebar.collapsed{width:0;min-width:0;overflow:hidden;border:none}
+.sidebar-header{padding:14px 16px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--border)}
+.sidebar-header h2{font-size:13px;font-weight:600;letter-spacing:.5px;text-transform:uppercase;color:var(--fg2)}
+.sidebar-actions{display:flex;gap:2px}
+.icon-btn{width:32px;height:32px;display:flex;align-items:center;justify-content:center;border-radius:var(--radius);font-size:18px;transition:background var(--transition);flex-shrink:0}
 .icon-btn:hover{background:var(--bg3)}
 .project-list{flex:1;overflow-y:auto;padding:8px}
 .project-item{display:flex;align-items:center;padding:8px 12px;border-radius:var(--radius);cursor:pointer;transition:background var(--transition);gap:8px}
 .project-item:hover{background:var(--bg3)}
 .project-item.active{background:var(--accent);color:var(--accent-fg)}
+.project-item.active .project-meta{opacity:.8}
 .project-name{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:14px}
 .project-meta{font-size:10px;opacity:.6}
-.project-item .del-btn{opacity:0;font-size:14px;width:24px;height:24px;display:flex;align-items:center;justify-content:center;border-radius:50%;transition:all var(--transition);flex-shrink:0}
+.del-btn{opacity:0;font-size:14px;width:24px;height:24px;display:flex;align-items:center;justify-content:center;border-radius:50%;transition:all var(--transition);flex-shrink:0}
 .project-item:hover .del-btn{opacity:.6}
-.project-item .del-btn:hover{opacity:1;background:rgba(255,0,0,.15);color:#e44}
-.sidebar-footer{padding:12px 16px;border-top:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;font-size:12px;color:var(--fg3)}
+.del-btn:hover{opacity:1!important;background:rgba(255,0,0,.15);color:#e44}
+.sidebar-footer{padding:10px 16px;border-top:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;font-size:11px;color:var(--fg3)}
 
-#topbar{display:flex;align-items:center;padding:8px 16px;border-bottom:1px solid var(--border);background:var(--bg2);gap:8px;flex-shrink:0}
-#toggle-sidebar{font-size:20px}
-#project-title{font-size:16px;font-weight:600;flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#main{flex:1;display:flex;flex-direction:column;overflow:hidden;min-width:0}
+
+/* Top bar */
+#topbar{display:flex;align-items:center;padding:6px 16px;border-bottom:1px solid var(--border);background:var(--bg2);gap:8px;flex-shrink:0}
+#project-title{font-size:15px;font-weight:600;flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .stats{font-size:12px;color:var(--fg3);white-space:nowrap}
-.topbar-actions{display:flex;gap:4px;align-items:center}
+.topbar-actions{display:flex;gap:2px;align-items:center}
 
-#phase-tabs{display:flex;border-bottom:1px solid var(--border);background:var(--bg2);padding:0 16px;flex-shrink:0;overflow-x:auto}
-.phase-tab{padding:10px 16px;font-size:13px;font-weight:500;border-bottom:2px solid transparent;transition:all var(--transition);white-space:nowrap;display:flex;align-items:center;gap:6px;position:relative}
+/* Phase tabs */
+#phase-tabs{display:flex;border-bottom:1px solid var(--border);background:var(--bg2);padding:0 12px;flex-shrink:0;overflow-x:auto}
+.phase-tab{padding:8px 14px;font-size:12px;font-weight:500;border-bottom:2px solid transparent;transition:all var(--transition);white-space:nowrap;display:flex;align-items:center;gap:5px;position:relative}
 .phase-tab:hover{background:var(--bg3)}
 .phase-tab.active{border-bottom-color:var(--accent);color:var(--accent)}
-.phase-tab .phase-icon{font-size:16px}
-.phase-dot{width:6px;height:6px;border-radius:50%;background:var(--success);display:none}
-.phase-tab.has-content .phase-dot{display:block}
-.phase-num{font-size:10px;width:16px;height:16px;border-radius:50%;background:var(--bg3);display:flex;align-items:center;justify-content:center;font-weight:600;color:var(--fg2)}
+.phase-num{font-size:9px;width:15px;height:15px;border-radius:50%;background:var(--bg3);display:inline-flex;align-items:center;justify-content:center;font-weight:700;color:var(--fg2)}
 .phase-tab.active .phase-num{background:var(--accent);color:var(--accent-fg)}
+.phase-dot{width:5px;height:5px;border-radius:50%;background:var(--success);display:none}
+.phase-tab.has-content .phase-dot{display:block}
 
-#workspace{flex:1;display:flex;flex-direction:column;overflow:hidden;padding:16px;gap:12px}
-.agent-header{display:flex;align-items:center;gap:12px;flex-shrink:0}
-.agent-info{flex:1}
-.agent-info h3{font-size:15px;font-weight:600}
-.agent-info p{font-size:12px;color:var(--fg2)}
-.agent-btns{display:flex;gap:8px}
-.btn{padding:8px 16px;border-radius:var(--radius);font-size:13px;font-weight:500;transition:all var(--transition)}
+.progress-bar{height:2px;background:var(--bg3);flex-shrink:0}
+.progress-bar .fill{height:100%;background:var(--accent);transition:width .3s ease}
+
+/* Workspace layout */
+#workspace-wrap{flex:1;display:flex;overflow:hidden}
+#workspace{flex:1;display:flex;flex-direction:column;overflow:hidden;padding:14px 16px;gap:10px;min-width:0}
+
+/* Context panel */
+#context-panel{width:0;overflow:hidden;border-left:1px solid var(--border);background:var(--ctx-bg);transition:width var(--transition);flex-shrink:0;display:flex;flex-direction:column}
+#context-panel.open{width:300px}
+.ctx-header{padding:12px 14px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;flex-shrink:0}
+.ctx-header h3{font-size:13px;font-weight:600;color:var(--fg2)}
+.ctx-body{flex:1;overflow-y:auto;padding:10px 14px}
+.ctx-section{margin-bottom:16px}
+.ctx-section h4{font-size:11px;text-transform:uppercase;letter-spacing:.5px;color:var(--fg3);margin-bottom:6px;display:flex;align-items:center;gap:6px}
+.ctx-section .ctx-text{font-size:12px;color:var(--fg2);line-height:1.6;white-space:pre-wrap;max-height:200px;overflow-y:auto;padding:8px;background:var(--bg2);border-radius:var(--radius);border:1px solid var(--border)}
+.ctx-empty{font-size:12px;color:var(--fg3);font-style:italic}
+
+/* Section list */
+.section-bar{display:flex;align-items:center;gap:6px;flex-shrink:0;flex-wrap:wrap}
+.section-bar select{flex:1;min-width:120px;font-size:12px;padding:5px 8px}
+.section-bar .btn{padding:4px 10px;font-size:11px}
+
+/* Agent header */
+.agent-header{display:flex;align-items:center;gap:10px;flex-shrink:0}
+.agent-info{flex:1;min-width:0}
+.agent-info h3{font-size:14px;font-weight:600;display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.agent-info h3 .phase-badge{font-size:11px;color:var(--fg3);font-weight:400}
+.agent-info p{font-size:11px;color:var(--fg2)}
+.agent-btns{display:flex;gap:6px;flex-shrink:0}
+
+.btn{padding:7px 14px;border-radius:var(--radius);font-size:12px;font-weight:500;transition:all var(--transition)}
 .btn-primary{background:var(--accent);color:var(--accent-fg)}
 .btn-primary:hover{background:var(--accent2)}
 .btn-secondary{border:1px solid var(--border);background:var(--bg2)}
 .btn-secondary:hover{background:var(--bg3)}
-.btn-sm{padding:6px 12px;font-size:12px}
+.btn-sm{padding:4px 10px;font-size:11px}
+.btn-icon{padding:4px 8px;font-size:14px}
 
+/* Brief and editor */
 .brief-area{flex-shrink:0}
-.brief-area label{display:block;font-size:12px;font-weight:500;margin-bottom:4px;color:var(--fg2)}
-.brief-area textarea{width:100%;height:80px}
+.brief-area label{display:block;font-size:11px;font-weight:500;margin-bottom:3px;color:var(--fg2)}
+.brief-area textarea{width:100%;height:70px}
 
 #editor-container{flex:1;display:flex;flex-direction:column;min-height:0}
-#editor-label{font-size:12px;font-weight:500;color:var(--fg2);margin-bottom:4px;display:flex;justify-content:space-between;align-items:center}
+#editor-label{font-size:11px;font-weight:500;color:var(--fg2);margin-bottom:3px;display:flex;justify-content:space-between;align-items:center}
 #editor{flex:1;width:100%;border:1px solid var(--border);border-radius:var(--radius);padding:12px 16px;font-size:14px;line-height:1.8;background:var(--bg2);resize:none;overflow-y:auto;tab-size:4}
 
-.chain-bar{display:flex;gap:8px;flex-shrink:0;flex-wrap:wrap;align-items:center}
-.chain-bar .sep{color:var(--fg3);font-size:12px}
+.chain-bar{display:flex;gap:6px;flex-shrink:0;flex-wrap:wrap;align-items:center}
 
-.empty-state{display:flex;flex-direction:column;align-items:center;justify-content:center;flex:1;color:var(--fg3);text-align:center;gap:16px}
+/* Empty state */
+.empty-state{display:flex;flex-direction:column;align-items:center;justify-content:center;flex:1;color:var(--fg3);text-align:center;gap:14px;padding:20px}
 .empty-state .icon{font-size:48px}
-.empty-state p{font-size:14px;max-width:300px}
-.empty-state .hint{font-size:12px;opacity:.7}
+.empty-state p{font-size:14px;max-width:320px}
+.empty-state .hint{font-size:11px;opacity:.7}
 
+/* Modal */
 .modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,.4);display:flex;align-items:center;justify-content:center;z-index:100;opacity:0;pointer-events:none;transition:opacity var(--transition)}
 .modal-overlay.show{opacity:1;pointer-events:auto}
-.modal{background:var(--bg2);border-radius:calc(var(--radius)*2);padding:24px;min-width:340px;max-width:90vw;box-shadow:var(--shadow)}
-.modal h3{margin-bottom:16px;font-size:16px}
-.modal input{width:100%;margin-bottom:16px}
-.modal-actions{display:flex;gap:8px;justify-content:flex-end}
+.modal{background:var(--bg2);border-radius:calc(var(--radius)*2);padding:24px;min-width:360px;max-width:90vw;max-height:85vh;overflow-y:auto;box-shadow:var(--shadow)}
+.modal h3{margin-bottom:14px;font-size:16px}
+.modal label{display:block;font-size:12px;font-weight:500;margin-bottom:4px;color:var(--fg2)}
+.modal input,.modal textarea,.modal select{width:100%;margin-bottom:12px}
+.modal textarea{height:200px;font-size:13px;line-height:1.6}
+.modal-actions{display:flex;gap:8px;justify-content:flex-end;margin-top:4px}
+.modal .option-group{display:flex;gap:8px;margin-bottom:12px;flex-wrap:wrap}
+.modal .option-btn{padding:6px 14px;border:1px solid var(--border);border-radius:var(--radius);font-size:12px;background:var(--bg);transition:all var(--transition);cursor:pointer}
+.modal .option-btn:hover{background:var(--bg3)}
+.modal .option-btn.selected{background:var(--accent);color:var(--accent-fg);border-color:var(--accent)}
 
-::-webkit-scrollbar{width:6px;height:6px}
+::-webkit-scrollbar{width:5px;height:5px}
 ::-webkit-scrollbar-track{background:transparent}
 ::-webkit-scrollbar-thumb{background:var(--border);border-radius:3px}
 ::-webkit-scrollbar-thumb:hover{background:var(--fg3)}
@@ -108,21 +148,18 @@ textarea{resize:vertical}
 @media(max-width:768px){
 #sidebar{position:fixed;z-index:50;height:100%;box-shadow:var(--shadow)}
 #sidebar.collapsed{width:0}
+#context-panel.open{width:250px}
 .agent-header{flex-direction:column;align-items:flex-start}
 }
 
 @keyframes fadeIn{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
-.fade-in{animation:fadeIn .3s ease}
+.fade-in{animation:fadeIn .25s ease}
 @keyframes pulse{0%,100%{opacity:1}50%{opacity:.5}}
 .running{animation:pulse .8s ease infinite}
 
 #toast{position:fixed;bottom:20px;right:20px;background:var(--accent);color:var(--accent-fg);padding:10px 20px;border-radius:var(--radius);font-size:13px;opacity:0;transform:translateY(10px);transition:all .3s ease;pointer-events:none;z-index:200}
 #toast.show{opacity:1;transform:none}
-
-.progress-bar{height:3px;background:var(--bg3);border-radius:2px;overflow:hidden;flex-shrink:0}
-.progress-bar .fill{height:100%;background:var(--accent);transition:width .3s ease;border-radius:2px}
-
-.kbd{display:inline-block;background:var(--bg3);border:1px solid var(--border);border-radius:3px;padding:1px 5px;font-size:11px;font-family:inherit;color:var(--fg2);margin-left:4px}
+.kbd{display:inline-block;background:var(--bg3);border:1px solid var(--border);border-radius:3px;padding:1px 5px;font-size:10px;font-family:inherit;color:var(--fg2)}
 </style>
 </head>
 <body>
@@ -131,13 +168,14 @@ textarea{resize:vertical}
     <div class="sidebar-header">
       <h2>Projects</h2>
       <div class="sidebar-actions">
+        <button class="icon-btn" id="import-project-btn" title="Import text into new project">&#8679;</button>
         <button class="icon-btn" id="new-project-btn" title="New project (Ctrl+N)">+</button>
       </div>
     </div>
     <div class="project-list" id="project-list"></div>
     <div class="sidebar-footer">
       <span>Graph Writing Studio</span>
-      <span id="project-count">0 projects</span>
+      <span id="project-count">0</span>
     </div>
   </aside>
   <div id="main">
@@ -146,25 +184,34 @@ textarea{resize:vertical}
       <span id="project-title">No Project Selected</span>
       <span class="stats" id="stats"></span>
       <div class="topbar-actions">
-        <button class="icon-btn" id="export-btn" title="Export project" style="font-size:14px">&#8681;</button>
+        <button class="icon-btn" id="import-btn" title="Import text into current phase" style="font-size:15px">&#8679;</button>
+        <button class="icon-btn" id="ctx-toggle" title="Toggle context panel (Ctrl+I)">&#9881;</button>
+        <button class="icon-btn" id="export-btn" title="Export project (Ctrl+E)" style="font-size:15px">&#8681;</button>
         <button class="icon-btn" id="theme-toggle" title="Toggle theme (Ctrl+D)">&#9790;</button>
       </div>
     </div>
     <div id="phase-tabs"></div>
-    <div class="progress-bar" id="progress-bar"><div class="fill" id="progress-fill"></div></div>
-    <div id="workspace">
-      <div class="empty-state" id="empty-state">
-        <div class="icon">&#9998;</div>
-        <p>Create or select a project to begin writing</p>
-        <button class="btn btn-primary" id="empty-new-btn">+ New Project</button>
-        <span class="hint">or press <span class="kbd">Ctrl+N</span></span>
+    <div class="progress-bar"><div class="fill" id="progress-fill"></div></div>
+    <div id="workspace-wrap">
+      <div id="workspace">
+        <div class="empty-state">
+          <div class="icon">&#9998;</div>
+          <p>Create a new project or import existing text to begin</p>
+          <div style="display:flex;gap:8px">
+            <button class="btn btn-primary" id="empty-new-btn">+ New Project</button>
+            <button class="btn btn-secondary" id="empty-import-btn">&#8679; Import Text</button>
+          </div>
+          <span class="hint"><span class="kbd">Ctrl+N</span> new &middot; <span class="kbd">Ctrl+I</span> context &middot; <span class="kbd">Ctrl+Enter</span> run agent</span>
+        </div>
+      </div>
+      <div id="context-panel">
+        <div class="ctx-header"><h3>Cross-Phase Context</h3><button class="icon-btn" id="ctx-close" style="font-size:14px">&#10005;</button></div>
+        <div class="ctx-body" id="ctx-body"></div>
       </div>
     </div>
   </div>
 </div>
-<div class="modal-overlay" id="modal-overlay">
-  <div class="modal" id="modal"></div>
-</div>
+<div class="modal-overlay" id="modal-overlay"><div class="modal" id="modal"></div></div>
 <div id="toast"></div>
 
 <script>
@@ -172,50 +219,91 @@ textarea{resize:vertical}
 "use strict";
 
 const PHASES=[
-  {id:"strategist",name:"Strategist",icon:"\u{1F9ED}",num:1,desc:"Generate high-level ideas, themes, and angles for your piece",briefLabel:"Strategy brief — topic, genre, audience, goals"},
+  {id:"strategist",name:"Strategist",icon:"\u{1F9ED}",num:1,desc:"Generate high-level ideas, themes, and angles",briefLabel:"Strategy brief — topic, genre, audience, goals"},
   {id:"outliner",name:"Outliner",icon:"\u{1F4CB}",num:2,desc:"Expand into structured outlines, beats, or chapter summaries",briefLabel:"Outline instructions — structure type, depth, focus areas"},
   {id:"drafter",name:"Drafter",icon:"✍️",num:3,desc:"Produce full draft sections based on the outline",briefLabel:"Drafting notes — tone, POV, style preferences"},
   {id:"editor",name:"Editor",icon:"\u{1F50D}",num:4,desc:"Improve clarity, tone, and flow; suggest rewrites",briefLabel:"Editing focus — clarity, conciseness, voice, pacing"},
   {id:"polisher",name:"Polisher",icon:"✨",num:5,desc:"Final proofread, grammar, and style consistency",briefLabel:"Polish instructions — formality level, style guide notes"}
 ];
 
-const SK="gws_data";
-let state={projects:{},activeProject:null,activePhase:"strategist",theme:"light"};
+const SK="gws_data_v2";
+let state={projects:{},activeProject:null,activePhase:"strategist",theme:"light",ctxOpen:false};
+
+function $(id){return document.getElementById(id)}
+function $$(sel,el){return(el||document).querySelectorAll(sel)}
 
 function load(){
-  try{const d=localStorage.getItem(SK);if(d)Object.assign(state,JSON.parse(d))}catch(e){console.warn("Load error",e)}
+  try{
+    const d=localStorage.getItem(SK);
+    if(d)Object.assign(state,JSON.parse(d));
+    if(!d){
+      const old=localStorage.getItem("gws_data");
+      if(old){
+        const o=JSON.parse(old);
+        Object.keys(o.projects||{}).forEach(id=>{
+          const p=o.projects[id];
+          const np={id:p.id,name:p.name,created:p.created,phases:{}};
+          PHASES.forEach(ph=>{
+            const old_ph=p.phases&&p.phases[ph.id];
+            np.phases[ph.id]={sections:[{id:"s_0",title:"Main",brief:old_ph?old_ph.brief:"",content:old_ph?old_ph.content:""}],activeSection:"s_0"};
+          });
+          o.projects[id]=np;
+        });
+        Object.assign(state,{projects:o.projects,activeProject:o.activeProject,activePhase:o.activePhase||"strategist",theme:o.theme||"light",ctxOpen:false});
+      }
+    }
+  }catch(e){console.warn("Load error",e)}
   if(state.theme==="dark")document.documentElement.setAttribute("data-theme","dark");
 }
 
-function save(){
-  try{localStorage.setItem(SK,JSON.stringify(state))}catch(e){console.warn("Save error",e)}
-}
+function save(){try{localStorage.setItem(SK,JSON.stringify(state))}catch(e){console.warn("Save error",e)}}
 
-function $(id){return document.getElementById(id)}
-function toast(msg){const t=$("toast");t.textContent=msg;t.classList.add("show");clearTimeout(t._tid);t._tid=setTimeout(()=>t.classList.remove("show"),2200)}
+function toast(msg){const t=$("toast");t.textContent=msg;t.classList.add("show");clearTimeout(t._t);t._t=setTimeout(()=>t.classList.remove("show"),2200)}
 
 function showModal(html,onMount){
   const o=$("modal-overlay"),m=$("modal");
   m.innerHTML=html;o.classList.add("show");
   if(onMount)onMount(m);
-  const close=e=>{if(e.target===o)hideModal()};
-  o.onclick=close;
-  const esc=e=>{if(e.key==="Escape"){hideModal();document.removeEventListener("keydown",esc)}};
-  document.addEventListener("keydown",esc);
+  o.onclick=e=>{if(e.target===o)hideModal()};
 }
 function hideModal(){$("modal-overlay").classList.remove("show")}
 
 function getProject(){return state.activeProject?state.projects[state.activeProject]:null}
-function getPhaseData(){const p=getProject();return p?p.phases[state.activePhase]:{brief:"",content:""}}
+function getPhaseObj(){const p=getProject();return p?p.phases[state.activePhase]:null}
+function getActiveSection(){
+  const ph=getPhaseObj();if(!ph)return null;
+  return ph.sections.find(s=>s.id===ph.activeSection)||ph.sections[0]||null;
+}
+function getAllPhaseContent(phaseId){
+  const p=getProject();if(!p)return"";
+  const ph=p.phases[phaseId];if(!ph)return"";
+  return ph.sections.map(s=>s.content).filter(Boolean).join("\n\n");
+}
+function getTotalWords(){
+  const p=getProject();if(!p)return 0;
+  return PHASES.reduce((sum,ph)=>sum+countWords(getAllPhaseContent(ph.id)),0);
+}
 function countWords(t){return t.trim()?t.trim().split(/\s+/).length:0}
 
-function createProject(name){
-  const id="p_"+Date.now()+"_"+Math.random().toString(36).slice(2,6);
-  state.projects[id]={id,name,created:Date.now(),phases:{}};
-  PHASES.forEach(p=>{state.projects[id].phases[p.id]={brief:"",content:""}});
-  state.activeProject=id;state.activePhase="strategist";
+function makeSection(title){return{id:"s_"+Date.now()+"_"+Math.random().toString(36).slice(2,5),title:title||"Untitled",brief:"",content:""}}
+
+function createProject(name,startPhase,initialSections){
+  const id="p_"+Date.now()+"_"+Math.random().toString(36).slice(2,5);
+  const proj={id,name,created:Date.now(),phases:{}};
+  PHASES.forEach(ph=>{
+    if(startPhase===ph.id&&initialSections&&initialSections.length){
+      proj.phases[ph.id]={sections:initialSections,activeSection:initialSections[0].id};
+    }else{
+      const s=makeSection("Main");
+      proj.phases[ph.id]={sections:[s],activeSection:s.id};
+    }
+  });
+  state.projects[id]=proj;
+  state.activeProject=id;
+  state.activePhase=startPhase||"strategist";
   save();render();toast("Project created");
 }
+
 function renameProject(id,name){if(state.projects[id]){state.projects[id].name=name;save();render();toast("Renamed")}}
 function deleteProject(id){
   if(!state.projects[id])return;
@@ -225,15 +313,92 @@ function deleteProject(id){
 }
 
 function showNewProjectModal(){
-  showModal(`<h3>New Project</h3><input id="mp-name" placeholder="Project name" maxlength="100" autofocus/><div class="modal-actions"><button class="btn btn-secondary" id="mp-cancel">Cancel</button><button class="btn btn-primary" id="mp-ok">Create</button></div>`,m=>{
-    const inp=m.querySelector("#mp-name");
+  showModal(`<h3>New Project</h3>
+    <label>Project name</label>
+    <input id="mp-name" placeholder="My Writing Project" maxlength="100" autofocus/>
+    <label>Start at phase</label>
+    <div class="option-group" id="mp-phase">${PHASES.map((p,i)=>`<div class="option-btn${i===0?" selected":""}" data-v="${p.id}">${p.icon} ${p.name}</div>`).join("")}</div>
+    <div class="modal-actions"><button class="btn btn-secondary" id="mp-cancel">Cancel</button><button class="btn btn-primary" id="mp-ok">Create</button></div>`,m=>{
+    let startPhase="strategist";
+    $$(".option-btn",m).forEach(b=>{b.onclick=()=>{$$(".option-btn",m).forEach(x=>x.classList.remove("selected"));b.classList.add("selected");startPhase=b.dataset.v}});
     m.querySelector("#mp-cancel").onclick=hideModal;
-    const go=()=>{const n=inp.value.trim();if(n){createProject(n);hideModal()}else{inp.focus()}};
+    const go=()=>{const n=m.querySelector("#mp-name").value.trim();if(n){createProject(n,startPhase);hideModal()}else m.querySelector("#mp-name").focus()};
     m.querySelector("#mp-ok").onclick=go;
-    inp.onkeydown=e=>{if(e.key==="Enter")go()};
-    setTimeout(()=>inp.focus(),50);
+    m.querySelector("#mp-name").onkeydown=e=>{if(e.key==="Enter")go()};
+    setTimeout(()=>m.querySelector("#mp-name").focus(),50);
   });
 }
+
+function showImportModal(intoExisting){
+  const phases=PHASES.map((p,i)=>`<div class="option-btn${i===2?" selected":""}" data-v="${p.id}">${p.icon} ${p.name}</div>`).join("");
+  const nameField=intoExisting?"":`<label>Project name</label><input id="mi-name" placeholder="Imported Draft" maxlength="100"/>`;
+  showModal(`<h3>${intoExisting?"Import Text":"Import Text as New Project"}</h3>
+    ${nameField}
+    <label>Import into phase</label>
+    <div class="option-group" id="mi-phase">${phases}</div>
+    <label>Paste or type your text</label>
+    <textarea id="mi-text" placeholder="Paste your draft, outline, notes, or any text here…"></textarea>
+    <label>Split into sections by</label>
+    <div class="option-group" id="mi-split">
+      <div class="option-btn selected" data-v="none">Keep as one</div>
+      <div class="option-btn" data-v="heading">Headings (# lines)</div>
+      <div class="option-btn" data-v="break">Double line breaks</div>
+      <div class="option-btn" data-v="chapter">Chapter markers</div>
+    </div>
+    <div class="modal-actions"><button class="btn btn-secondary" id="mi-cancel">Cancel</button><button class="btn btn-primary" id="mi-ok">${intoExisting?"Import":"Create & Import"}</button></div>`,m=>{
+    let targetPhase="drafter",splitMode="none";
+    $$("#mi-phase .option-btn",m).forEach(b=>{b.onclick=()=>{$$("#mi-phase .option-btn",m).forEach(x=>x.classList.remove("selected"));b.classList.add("selected");targetPhase=b.dataset.v}});
+    $$("#mi-split .option-btn",m).forEach(b=>{b.onclick=()=>{$$("#mi-split .option-btn",m).forEach(x=>x.classList.remove("selected"));b.classList.add("selected");splitMode=b.dataset.v}});
+    m.querySelector("#mi-cancel").onclick=hideModal;
+    m.querySelector("#mi-ok").onclick=()=>{
+      const text=m.querySelector("#mi-text").value;
+      if(!text.trim()){toast("No text to import");return}
+      const sections=splitText(text,splitMode);
+      if(intoExisting){
+        const proj=getProject();
+        if(!proj){toast("No project selected");return}
+        const ph=proj.phases[targetPhase];
+        sections.forEach(s=>ph.sections.push(s));
+        ph.activeSection=sections[0].id;
+        state.activePhase=targetPhase;
+        save();render();hideModal();toast(`Imported ${sections.length} section(s)`);
+      }else{
+        const name=(m.querySelector("#mi-name")?m.querySelector("#mi-name").value.trim():"")||"Imported Draft";
+        createProject(name,targetPhase,sections);
+        hideModal();toast(`Created with ${sections.length} section(s)`);
+      }
+    };
+    setTimeout(()=>(m.querySelector("#mi-name")||m.querySelector("#mi-text")).focus(),50);
+  });
+}
+
+function splitText(text,mode){
+  let chunks=[];
+  if(mode==="heading"){
+    const parts=text.split(/^(?=#{1,3}\s)/m).filter(s=>s.trim());
+    parts.forEach((p,i)=>{
+      const firstLine=p.split("\n")[0].replace(/^#+\s*/,"").trim();
+      chunks.push({title:firstLine||`Section ${i+1}`,content:p.trim()});
+    });
+  }else if(mode==="break"){
+    const parts=text.split(/\n\s*\n\s*\n/).filter(s=>s.trim());
+    parts.forEach((p,i)=>{
+      const first=p.trim().split(/\n/)[0].substring(0,50);
+      chunks.push({title:first||`Section ${i+1}`,content:p.trim()});
+    });
+  }else if(mode==="chapter"){
+    const parts=text.split(/^(?=(?:chapter|part|act|scene)\s+\w)/mi).filter(s=>s.trim());
+    parts.forEach((p,i)=>{
+      const first=p.trim().split(/\n/)[0].substring(0,60);
+      chunks.push({title:first||`Chapter ${i+1}`,content:p.trim()});
+    });
+  }else{
+    chunks.push({title:"Main",content:text.trim()});
+  }
+  if(!chunks.length)chunks.push({title:"Main",content:text.trim()});
+  return chunks.map(c=>{const s=makeSection(c.title);s.content=c.content;return s});
+}
+
 function showRenameModal(id){
   const proj=state.projects[id];if(!proj)return;
   showModal(`<h3>Rename Project</h3><input id="mp-name" value="${proj.name.replace(/"/g,'&quot;')}" maxlength="100" autofocus/><div class="modal-actions"><button class="btn btn-secondary" id="mp-cancel">Cancel</button><button class="btn btn-primary" id="mp-ok">Rename</button></div>`,m=>{
@@ -245,6 +410,7 @@ function showRenameModal(id){
     setTimeout(()=>{inp.focus();inp.select()},50);
   });
 }
+
 function confirmDelete(id){
   const proj=state.projects[id];if(!proj)return;
   showModal(`<h3>Delete Project?</h3><p style="margin-bottom:16px;color:var(--fg2);font-size:14px">Permanently delete &ldquo;<strong>${proj.name.replace(/</g,'&lt;')}</strong>&rdquo;? This cannot be undone.</p><div class="modal-actions"><button class="btn btn-secondary" id="mp-cancel">Cancel</button><button class="btn btn-primary" id="mp-ok" style="background:var(--danger)">Delete</button></div>`,m=>{
@@ -257,276 +423,309 @@ function exportProject(){
   const proj=getProject();if(!proj){toast("No project selected");return}
   let text=`# ${proj.name}\nExported from Graph Writing Studio\n\n`;
   PHASES.forEach(ph=>{
-    const d=proj.phases[ph.id];
-    if(d.content.trim()){
-      text+=`${"=".repeat(50)}\n## ${ph.icon} ${ph.name}\n${"=".repeat(50)}\n\n`;
-      if(d.brief.trim())text+=`> Brief: ${d.brief.trim()}\n\n`;
-      text+=d.content.trim()+"\n\n";
-    }
+    const data=proj.phases[ph.id];
+    const hasContent=data.sections.some(s=>s.content.trim());
+    if(!hasContent)return;
+    text+=`${"=".repeat(60)}\n## ${ph.icon} ${ph.name}\n${"=".repeat(60)}\n\n`;
+    data.sections.forEach(s=>{
+      if(!s.content.trim())return;
+      if(data.sections.length>1)text+=`### ${s.title}\n\n`;
+      if(s.brief.trim())text+=`> Brief: ${s.brief.trim()}\n\n`;
+      text+=s.content.trim()+"\n\n";
+    });
   });
   const blob=new Blob([text],{type:"text/plain"});
-  const url=URL.createObjectURL(blob);
-  const a=document.createElement("a");
-  a.href=url;a.download=proj.name.replace(/[^a-z0-9]+/gi,"-").toLowerCase()+".txt";
+  const a=document.createElement("a");a.href=URL.createObjectURL(blob);
+  a.download=proj.name.replace(/[^a-z0-9]+/gi,"-").toLowerCase()+".txt";
   document.body.appendChild(a);a.click();document.body.removeChild(a);
-  URL.revokeObjectURL(url);toast("Exported");
+  toast("Exported");
+}
+
+/* ===================== CONTEXT BUILDER ===================== */
+
+function gatherContext(forPhaseId){
+  const proj=getProject();if(!proj)return{};
+  const ctx={};
+  const phaseIdx=PHASES.findIndex(p=>p.id===forPhaseId);
+  PHASES.forEach((ph,i)=>{
+    if(ph.id===forPhaseId)return;
+    const content=getAllPhaseContent(ph.id);
+    if(content.trim()){
+      ctx[ph.id]={name:ph.name,icon:ph.icon,content,words:countWords(content),isBefore:i<phaseIdx};
+    }
+  });
+  return ctx;
+}
+
+function summarizeForAgent(text,maxLen){
+  if(text.length<=maxLen)return text;
+  const sentences=text.split(/(?<=[.!?])\s+/);
+  let result="";
+  for(const s of sentences){
+    if((result+s).length>maxLen)break;
+    result+=s+" ";
+  }
+  return result.trim()+(result.length<text.length?" [...]":"");
+}
+
+function renderContextPanel(){
+  const body=$("ctx-body");
+  const proj=getProject();
+  if(!proj){body.innerHTML=`<p class="ctx-empty">Select a project to see cross-phase context.</p>`;return}
+  const ctx=gatherContext(state.activePhase);
+  const keys=Object.keys(ctx);
+  if(!keys.length){
+    body.innerHTML=`<p class="ctx-empty">No content in other phases yet. As you work through phases, their content will appear here for reference.</p>`;
+    return;
+  }
+  body.innerHTML=keys.map(k=>{
+    const c=ctx[k];
+    const preview=c.content.length>500?c.content.substring(0,500)+"…":c.content;
+    return`<div class="ctx-section"><h4>${c.icon} ${c.name} <span style="color:var(--fg3);font-weight:400">(${c.words} words)</span></h4><div class="ctx-text">${preview.replace(/</g,'&lt;')}</div></div>`;
+  }).join("");
 }
 
 /* ===================== AGENT SIMULATION ===================== */
 
 function pick(a){return a[Math.floor(Math.random()*a.length)]}
 function pickN(a,n){const s=[...a];for(let i=s.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[s[i],s[j]]=[s[j],s[i]]}return s.slice(0,n)}
-function extractKeywords(text){
+function extractKW(text){
   const stops=new Set("the a an and or but in on at to for of is it this that with as by from was were be been are have has had do does did will would could should may might can not no so if then than more very just about into over also its my your their our his her all each every some any few many much most other new old one two three what when where which who how".split(" "));
   return text.toLowerCase().replace(/[^a-z\s]/g,"").split(/\s+/).filter(w=>w.length>3&&!stops.has(w));
 }
 function topKW(text,n){
-  const freq={};extractKeywords(text).forEach(w=>{freq[w]=(freq[w]||0)+1});
+  const freq={};extractKW(text).forEach(w=>{freq[w]=(freq[w]||0)+1});
   return Object.entries(freq).sort((a,b)=>b[1]-a[1]).slice(0,n).map(e=>e[0]);
 }
-function capitalize(s){return s.charAt(0).toUpperCase()+s.slice(1)}
+function cap(s){return s.charAt(0).toUpperCase()+s.slice(1)}
 function sentenceCase(s){return s.replace(/(^|[.!?]\s+)([a-z])/g,(m,p,c)=>p+c.toUpperCase())}
 
 const T={
   strategist:{
-    angles:["Explore this from a character-driven perspective, letting personality drive revelation","A thematic approach focusing on transformation and change could anchor the piece","Ground the narrative in a hyper-specific time and place to make the universal feel personal","Approach through an unreliable or limited perspective to create intrigue","Use the contrast between expectation and reality as a structural engine","Explore the tension between individual desire and collective responsibility","Let a single object or image recur throughout, accumulating meaning","Frame the piece as a journey—physical, emotional, or intellectual—with a clear departure and arrival","Use parallel storylines that mirror and comment on each other","Withhold a key piece of information to create suspense and payoff"],
+    angles:["Explore this from a character-driven perspective, letting personality drive revelation","A thematic approach focusing on transformation and change could anchor the piece","Ground the narrative in a hyper-specific time and place to make the universal feel personal","Approach through an unreliable or limited perspective to create intrigue","Use the contrast between expectation and reality as a structural engine","Explore the tension between individual desire and collective responsibility","Let a single object or image recur throughout, accumulating meaning","Frame the piece as a journey — physical, emotional, or intellectual — with a clear departure and arrival","Use parallel storylines that mirror and comment on each other","Withhold a key piece of information to create suspense and payoff"],
     themes:["Identity and the masks we wear","Power and its corrupting influence","The search for belonging in a fractured world","Tradition versus progress","Memory and its unreliability","Redemption through sacrifice","The cost of unchecked ambition","Nature versus nurture","The weight of inherited expectations","Freedom versus security","Love as both salvation and prison","The gap between intention and impact"],
     structures:["Three-act structure with a strong midpoint reversal","Episodic vignettes building toward a final revelation","Dual timelines converging at the climax","Frame narrative with embedded stories that echo the frame","In medias res opening with backstory woven through dialogue","Circular structure that returns to the opening with changed meaning","Braided narrative alternating between three threads","A single continuous scene with flashbacks triggered by sensory details"],
-    hooks:["Open with a provocative question that challenges a common assumption","Begin in the middle of action—the reader catches up","Start with a vivid sensory detail that establishes mood before meaning","Lead with a surprising fact that reframes the familiar","Open with a line of dialogue mid-argument, no attribution","Begin with a short, declarative sentence that makes a bold claim","Open with a contradiction: two things that shouldn't coexist, but do"]
+    hooks:["Open with a provocative question that challenges a common assumption","Begin in the middle of action — the reader catches up","Start with a vivid sensory detail that establishes mood before meaning","Lead with a surprising fact that reframes the familiar","Open with a line of dialogue mid-argument, no attribution","Begin with a short, declarative sentence that makes a bold claim","Open with a contradiction: two things that shouldn't coexist, but do"]
   },
   outliner:{
-    acts:["Setup — Establish the world, characters, and the central tension that will drive everything forward","Rising Action — Complications multiply, alliances shift, and the stakes climb toward a point of no return","Midpoint — A revelation or reversal that reframes the entire conflict and raises the stakes","Crisis — The protagonist faces their darkest moment; old strategies fail","Climax — The central conflict reaches its peak in a decisive confrontation","Falling Action — Consequences ripple outward; subplots resolve","Resolution — A new equilibrium; the world has changed and so has the protagonist"],
-    beats:["An inciting incident shatters the status quo","The protagonist makes a choice that closes off retreat","An ally reveals a hidden agenda or secret","A setback forces the protagonist to adapt their approach","A midpoint discovery recontextualizes everything that came before","A betrayal (real or perceived) isolates the protagonist","The mentor figure fails or is removed","The protagonist's flaw directly causes a catastrophe","A sacrifice creates an opening for the final push","The climactic confrontation tests the protagonist's core belief"],
+    acts:["Setup — Establish the world, characters, and central tension","Rising Action — Complications multiply, alliances shift, stakes climb","Midpoint — A revelation or reversal that reframes the conflict","Crisis — The protagonist faces their darkest moment","Climax — The central conflict reaches its peak","Falling Action — Consequences ripple outward; subplots resolve","Resolution — A new equilibrium; the world has changed"],
+    beats:["An inciting incident shatters the status quo","The protagonist makes a choice that closes off retreat","An ally reveals a hidden agenda","A setback forces a change of approach","A midpoint discovery recontextualizes everything","A betrayal isolates the protagonist","The mentor figure fails or is removed","The protagonist's flaw causes a catastrophe","A sacrifice creates an opening","The climactic confrontation tests the core belief"],
     transitions:["This section bridges the emotional shift from","Building on the previous scene's momentum,","Providing necessary contrast to what came before,","Deepening the subplot introduced in","Raising the stakes established by","Shifting the reader's allegiance through","Echoing the imagery of"]
   },
   drafter:{
-    openers:["The morning arrived with a weight that settled into every corner of the room, heavy as a held breath.","Something had shifted overnight, though no one could say precisely when it began or what it meant.","They had agreed not to speak of it, and for a while, that had been enough—almost.","The letter sat unopened on the table for three days. Everyone walked past it. No one forgot it was there.","Rain fell in sheets against the windows, blurring the boundary between the world inside and the one beyond.","She found it tucked behind the radiator—folded once, then twice, like someone had changed their mind about throwing it away.","The town hadn't changed, but he had, and that made everything look different.","It started, as these things often do, with a misunderstanding.","Noon light slanted through the blinds, cutting the room into bright strips and shadow.","Nobody remembers who spoke first. That fact would matter later."],
-    middles:["What made it worse was the certainty that everyone else already knew—that the knowledge had been circulating like a rumor with his name attached, waiting for him to catch up.","She turned the idea over in her mind the way you'd turn a stone in your palm: feeling for the smooth side, the rough edge, the part that might cut you.","There was a logic to it, if you squinted—a chain of small decisions, each one reasonable in isolation, that had led inexorably to this unreasonable place.","He kept coming back to the same phrase, though he couldn't remember where he'd first heard it. It lodged in his thoughts like a splinter.","The room felt smaller now. Not the walls closing in—nothing so dramatic—but the air between them had thickened into something you'd have to push through.","She wanted to say something—the right thing, the thing that would unlock all of this—but the words kept rearranging themselves before she could speak.","Days passed in that strange suspended way they do when you're waiting for something you can't name.","The pattern was only visible in retrospect, the way constellations are: points of light that only form a shape once someone tells you where to look."],
-    closers:["But some doors, once opened, refuse to close—and what comes through them changes the shape of the room.","The silence that settled between them said everything words could not—and a few things words would have gotten wrong.","And in that moment, the shape of everything that would follow became, if not clear, then at least imaginable.","They both understood. Nothing would be quite the same. Whether that was a loss or a liberation, neither could say yet.","What remained was not an answer, but the beginning of a better question.","She folded the paper back along its creases and set it down. It would keep.","The light shifted. The room looked the same. But something had been settled, or at least set in motion.","He walked out into the afternoon, blinking, the world reassembling itself around him piece by ordinary piece."],
-    scene_builders:[
+    openers:["The morning arrived with a weight that settled into every corner of the room, heavy as a held breath.","Something had shifted overnight, though no one could say precisely when it began or what it meant.","They had agreed not to speak of it, and for a while, that had been enough — almost.","The letter sat unopened on the table for three days. Everyone walked past it. No one forgot it was there.","Rain fell in sheets against the windows, blurring the boundary between the world inside and the one beyond.","She found it tucked behind the radiator — folded once, then twice, like someone had changed their mind about throwing it away.","The town hadn't changed, but he had, and that made everything look different.","It started, as these things often do, with a misunderstanding.","Noon light slanted through the blinds, cutting the room into bright strips and shadow.","Nobody remembers who spoke first. That fact would matter later."],
+    middles:["What made it worse was the certainty that everyone else already knew — that the knowledge had been circulating like a rumor, waiting to catch up.","She turned the idea over in her mind the way you'd turn a stone in your palm: feeling for the smooth side, the rough edge, the part that might cut you.","There was a logic to it, if you squinted — a chain of small decisions, each one reasonable alone, that had led inexorably here.","He kept coming back to the same phrase, though he couldn't remember where he'd first heard it.","The room felt smaller now. Not the walls closing in — nothing so dramatic — but the air had thickened into something you'd have to push through.","She wanted to say the right thing, the thing that would unlock all of this, but the words kept rearranging themselves.","Days passed in that strange suspended way they do when you're waiting for something you can't name.","The pattern was only visible in retrospect, the way constellations are: points of light that only form a shape once someone tells you where to look."],
+    closers:["But some doors, once opened, refuse to close — and what comes through them changes the shape of the room.","The silence that settled between them said everything words could not.","And in that moment, the shape of everything that would follow became, if not clear, then at least imaginable.","They both understood. Nothing would be quite the same. Whether that was a loss or a liberation, neither could say yet.","What remained was not an answer, but the beginning of a better question.","She folded the paper back along its creases and set it down. It would keep.","The light shifted. The room looked the same. But something had been settled, or at least set in motion.","He walked out into the afternoon, blinking, the world reassembling itself around him piece by ordinary piece."],
+    builders:[
       "The {noun} demanded attention, sitting {adv} in the center of the {place} like a challenge no one had issued.",
-      "Every time {pronoun} thought about {keyword}, the same image returned: {image}.",
-      "{pronoun} moved through the {place} with the careful deliberation of someone who knows they're being watched.",
-      "The {noun} between them had grown so familiar it had become invisible—a piece of furniture neither thought to question.",
-      "In the {time}, when the {place} was {adj}, {pronoun} allowed {self} to consider what it would mean to {action}.",
-      "The weight of {keyword} pressed down, not dramatically but steadily, the way water erodes stone."
+      "Every time {pro} thought about {kw}, the same image returned: {image}.",
+      "{Pro} moved through the {place} with the careful deliberation of someone who knows they're being watched.",
+      "The {noun} between them had grown so familiar it had become invisible — a piece of furniture neither thought to question.",
+      "In the {time}, when the {place} was {adj}, {pro} allowed {self} to consider what it would mean to {action}.",
+      "The weight of {kw} pressed down, not dramatically but steadily, the way water erodes stone.",
+      "There was no single moment when {kw} became the defining fact, but looking back, {pro} could see the exact point when everything tilted.",
+      "{Pro} had always believed that {kw} was something that happened to other people. The realization that it was happening here — now — arrived quietly, like a change in air pressure."
     ],
-    nouns:["silence","distance","agreement","tension","certainty","doubt","question","gap","pattern","habit","absence","arrangement"],
-    adverbs:["quietly","conspicuously","stubbornly","delicately","heavily","patiently"],
-    places:["room","hallway","kitchen","garden","office","street","table","doorway","window","corridor"],
-    adjectives:["quiet","dim","crowded","empty","still","bright","narrow","familiar","cold","warm"],
-    times:["early morning","late afternoon","evening","small hours","twilight","midday heat"],
+    nouns:["silence","distance","agreement","tension","certainty","doubt","question","gap","pattern","habit","absence","arrangement","understanding","pretense"],
+    adverbs:["quietly","conspicuously","stubbornly","delicately","heavily","patiently","deliberately"],
+    places:["room","hallway","kitchen","garden","office","street","doorway","corridor","stairwell","porch","study","market"],
+    adjectives:["quiet","dim","crowded","empty","still","bright","narrow","familiar","cold","warm","cluttered","bare"],
+    times:["early morning","late afternoon","evening","small hours","twilight","midday heat","the hour before dawn"],
     pronouns:[["she","herself"],["he","himself"],["they","themselves"]],
-    actions:["leave","stay","speak","forgive","forget","return","confront","accept","begin again","let go"]
+    actions:["leave","stay","speak","forgive","forget","return","confront","accept","begin again","let go","tell the truth","walk away"]
   },
   editor:{
-    clarity:["This long sentence carries two ideas—break it at the natural pivot point for clarity.","The subject is buried mid-sentence. Lead with who/what acts.","This paragraph juggles three threads; give each its own space.","Swap the abstract noun for a concrete, visible image.","The passive construction weakens the punch. Who does this? Make them the subject.","This sentence does double duty as description and exposition—pick one job.","The pronoun reference is ambiguous here. Name the actor explicitly.","This clause could be its own sentence—brevity would sharpen the point."],
-    pacing:["This section moves too quickly through pivotal material—add a beat of reaction or reflection.","The pacing stalls here. Cut or compress the exposition to regain momentum.","Add white space to give the reader a moment to absorb what just happened.","Tighten this dialogue exchange—cut attributions where the speaker is clear from context.","Vary sentence length here: a short punch after a long, winding sentence creates rhythm.","This transition jumps too far—bridge it with a single grounding detail.","The emotional payoff arrives before the reader is ready. Slow the approach.","Consider cutting this paragraph entirely—does it earn its place?"],
-    voice:["The register shifts here—this phrasing sounds more formal than the surrounding prose.","This line feels out of character for the established narrator.","The diction is inconsistent: 'commenced' next to 'got going' is jarring.","Ground this abstract passage with a sensory detail.","This metaphor clashes with the imagery pattern you've built.","The narrator's attitude toward the subject is unclear here—is this ironic or sincere?","This passage reads as summary when the reader wants scene.","The emotional temperature drops unexpectedly—was that intentional?"],
-    structure:["This section would land harder if it opened with the strongest line, not the setup.","Consider flipping the order: consequence before cause creates dramatic irony.","The paragraph's last sentence is actually its thesis—move it to the front.","These two paragraphs cover the same ground from different angles. Merge them.","The transition between these sections is abrupt—add a bridging line.","This digression is interesting but breaks the reader's momentum. Consider a footnote or cut."]
+    clarity:["This long sentence carries two ideas — break it at the natural pivot point.","The subject is buried mid-sentence. Lead with who/what acts.","This paragraph juggles three threads; give each its own space.","Swap the abstract noun for a concrete, visible image.","Passive voice weakens the punch here. Who does this? Make them the subject.","This sentence does double duty — pick one job.","The pronoun reference is ambiguous. Name the actor.","This clause could be its own sentence — brevity would sharpen the point."],
+    pacing:["This section moves too quickly through pivotal material — add a beat of reflection.","The pacing stalls here. Cut or compress the exposition.","Add white space to let the reader absorb what happened.","Tighten this dialogue — cut attributions where speaker is clear.","Vary sentence length: a short punch after a long, winding sentence creates rhythm.","This transition jumps too far — bridge with a single grounding detail.","The emotional payoff arrives before the reader is ready. Slow the approach.","Consider cutting this paragraph — does it earn its place?"],
+    voice:["The register shifts here — this phrasing sounds more formal than the surrounding prose.","This line feels out of character for the established narrator.","Diction inconsistency: formal next to colloquial is jarring.","Ground this abstract passage with a sensory detail.","This metaphor clashes with the imagery pattern you've built.","The narrator's attitude is unclear — ironic or sincere?","This passage reads as summary when the reader wants scene.","The emotional temperature drops unexpectedly."],
+    structure:["This section would land harder if it opened with the strongest line.","Consider flipping the order: consequence before cause creates dramatic irony.","The paragraph's last sentence is its thesis — move it to the front.","These two paragraphs cover the same ground. Merge them.","The transition here is abrupt — add a bridging line.","This digression breaks momentum. Cut or relocate."]
   },
   polisher:{
-    grammar:["Check for comma splices—a semicolon or conjunction may be needed.","Verify tense consistency throughout—one stray present-tense verb breaks the spell.","Watch subject-verb agreement in sentences with intervening clauses.","Check parallel structure in lists: are all items the same grammatical form?","Look for dangling modifiers—who is the opening phrase really describing?","Verify that each 'which' is preceded by a comma (nonrestrictive) or consider 'that'.","Check for it's/its and other homophone traps."],
-    style:["Replace adverbs with more precise verbs where possible.","Scan for clichés and replace with specific, original language.","Check for unintentional word repetition within three-sentence windows.","Ensure consistent formatting of numbers, dates, and proper nouns.","Verify serial comma usage is consistent throughout.","Look for filter words ('seemed to,' 'appeared to,' 'felt that') that add distance.","Check that em dashes, en dashes, and hyphens are used correctly.","Eliminate 'very,' 'really,' 'quite,' 'rather'—they dilute rather than intensify."],
-    final:["Read aloud to catch awkward rhythms and unintentional tongue twisters.","Verify the opening and closing echo or answer each other.","Check that all proper nouns are spelled consistently every time they appear.","Ensure paragraph breaks fall at natural thought transitions, not arbitrary points.","Confirm the title accurately reflects the final content—titles often need updating.","Check that any foreshadowing is paid off and any setup has payoff.","Verify formatting: consistent heading levels, spacing, and indentation."]
+    grammar:["Check for comma splices — a semicolon or conjunction may be needed.","Verify tense consistency — one stray present-tense verb breaks the spell.","Watch subject-verb agreement in sentences with intervening clauses.","Check parallel structure in lists.","Look for dangling modifiers.","Verify 'which' vs 'that' usage.","Check for it's/its and other homophone traps."],
+    style:["Replace adverbs with more precise verbs.","Scan for clichés and replace with specific language.","Check for word repetition within three-sentence windows.","Ensure consistent formatting of numbers, dates, and names.","Verify serial comma consistency throughout.","Look for filter words ('seemed to,' 'felt that') that add distance.","Check em dash, en dash, and hyphen usage.","Eliminate 'very,' 'really,' 'quite,' 'rather' — they dilute."],
+    final:["Read aloud to catch awkward rhythms.","Verify opening and closing echo each other.","Check proper noun spelling consistency.","Ensure paragraph breaks fall at natural transitions.","Confirm the title reflects the final content.","Check that foreshadowing is paid off.","Verify formatting consistency."]
   }
 };
 
-function buildSceneSentence(kw,brief){
-  const tmpl=pick(T.drafter.scene_builders);
+function buildSentence(kw){
+  const tmpl=pick(T.drafter.builders);
   const pr=pick(T.drafter.pronouns);
   const keyword=kw.length?pick(kw):"the past";
-  const images=["a closed door","an empty chair","a name written in pencil","light on water","a cracked mirror","a folded map","the sound of footsteps receding"];
-  return tmpl
-    .replace("{noun}",pick(T.drafter.nouns))
-    .replace("{adv}",pick(T.drafter.adverbs))
-    .replace("{place}",pick(T.drafter.places))
-    .replace("{pronoun}",capitalize(pr[0]))
-    .replace("{pronoun}",capitalize(pr[0]))
-    .replace("{self}",pr[1])
-    .replace("{keyword}",keyword)
-    .replace("{image}",pick(images))
-    .replace("{time}",pick(T.drafter.times))
-    .replace("{adj}",pick(T.drafter.adjectives))
-    .replace("{action}",pick(T.drafter.actions));
+  const images=["a closed door","an empty chair","a name written in pencil","light on water","a cracked mirror","a folded map","footsteps receding"];
+  return tmpl.replace(/\{noun\}/g,pick(T.drafter.nouns)).replace(/\{adv\}/g,pick(T.drafter.adverbs)).replace(/\{place\}/g,pick(T.drafter.places)).replace(/\{Pro\}/g,cap(pr[0])).replace(/\{pro\}/g,pr[0]).replace(/\{self\}/g,pr[1]).replace(/\{kw\}/g,keyword).replace(/\{image\}/g,pick(images)).replace(/\{time\}/g,pick(T.drafter.times)).replace(/\{adj\}/g,pick(T.drafter.adjectives)).replace(/\{action\}/g,pick(T.drafter.actions));
 }
 
-function runStrategist(brief,existing){
-  const kw=topKW(brief+" "+existing,6);
+function runStrategist(brief,content,ctx){
+  const allText=brief+" "+content+" "+Object.values(ctx).map(c=>summarizeForAgent(c.content,200)).join(" ");
+  const kw=topKW(allText,8);
   const topic=kw.length>=2?kw.slice(0,3).join(", "):kw.length?kw[0]:"your chosen topic";
   let o=`\u{1F9ED} STRATEGY REPORT\n${"=".repeat(50)}\n\n`;
-  o+=`TOPIC FOCUS: ${topic}\n\n`;
-
-  o+=`\u{1F4A1} KEY THEMES (pick 1–2 to anchor the piece):\n`;
+  o+=`TOPIC FOCUS: ${topic}\n`;
+  const totalCtxWords=Object.values(ctx).reduce((s,c)=>s+c.words,0);
+  if(totalCtxWords>0)o+=`CONTEXT LOADED: ${totalCtxWords} words from ${Object.keys(ctx).length} other phase(s)\n`;
+  o+="\n";
+  o+=`\u{1F4A1} KEY THEMES (pick 1-2 to anchor the piece):\n`;
   pickN(T.strategist.themes,4).forEach((t,i)=>{o+=`  ${i+1}. ${t}\n`});
-
   o+=`\n\u{1F50E} ANGLES TO EXPLORE:\n`;
   pickN(T.strategist.angles,3).forEach((a,i)=>{o+=`  ${i+1}. ${a}\n`});
   if(kw.length>1)o+=`  4. The interplay between "${kw[0]}" and "${kw[1]}" could reveal unexpected tensions\n`;
-
   o+=`\n\u{1F3D7}️ STRUCTURE OPTIONS:\n`;
   pickN(T.strategist.structures,2).forEach((s,i)=>{o+=`  ${String.fromCharCode(65+i)}. ${s}\n`});
-
   o+=`\n\u{1F3A3} OPENING HOOKS:\n`;
   pickN(T.strategist.hooks,2).forEach((h,i)=>{o+=`  ${i+1}. ${h}\n`});
-
-  if(brief.trim()){
-    o+=`\n\u{1F4AC} NOTES ON YOUR BRIEF:\n`;
-    const briefKW=topKW(brief,3);
-    if(briefKW.length>=2)o+=`  The emphasis on ${briefKW.join(" and ")} suggests a piece that will resonate with readers who value authenticity and specificity. Consider grounding abstract ideas in concrete, lived experience.\n`;
-    else o+=`  Your brief suggests a clear direction. Lean into specificity—the more precise the details, the more universal the piece will feel.\n`;
+  if(ctx.drafter||ctx.outliner){
+    o+=`\n\u{1F4CE} CONTEXT NOTES:\n`;
+    if(ctx.drafter)o+=`  Based on your existing draft (${ctx.drafter.words} words), consider refining the strategy to match established tone and direction.\n`;
+    if(ctx.outliner)o+=`  Your outline provides structure — this strategy can sharpen the thematic through-line.\n`;
   }
-
+  if(brief.trim()){
+    o+=`\n\u{1F4AC} BRIEF RESPONSE:\n`;
+    const bkw=topKW(brief,3);
+    if(bkw.length>=2)o+=`  Your focus on ${bkw.join(" and ")} suggests a piece that values authenticity and specificity. Ground abstract ideas in concrete experience.\n`;
+    else o+=`  Lean into specificity — the more precise the details, the more universal the piece will feel.\n`;
+  }
   o+=`\n→ NEXT: Move to the Outliner to expand these ideas into a structured outline.\n`;
   return o;
 }
 
-function runOutliner(brief,existing){
-  const kw=topKW(brief+" "+existing,8);
+function runOutliner(brief,content,ctx){
+  const draftCtx=ctx.drafter?summarizeForAgent(ctx.drafter.content,600):"";
+  const stratCtx=ctx.strategist?summarizeForAgent(ctx.strategist.content,400):"";
+  const allText=brief+" "+content+" "+draftCtx+" "+stratCtx;
+  const kw=topKW(allText,8);
   const numSections=Math.max(3,Math.min(7,Math.floor(Math.random()*3)+4));
   let o=`\u{1F4CB} OUTLINE\n${"=".repeat(50)}\n\n`;
-
-  const titleWords=kw.length>=2?kw.slice(0,3).map(capitalize).join(" "):kw.length?capitalize(kw[0]):"Untitled Draft";
+  const titleWords=kw.length>=2?kw.slice(0,3).map(cap).join(" "):kw.length?cap(kw[0]):"Untitled Draft";
   o+=`WORKING TITLE: ${titleWords}\n`;
-  o+=`SECTIONS: ${numSections} | EST. TOTAL: ${numSections*500}–${numSections*800} words\n\n`;
-
+  o+=`SECTIONS: ${numSections} | EST. TOTAL: ${numSections*500}-${numSections*800} words\n`;
+  if(ctx.drafter)o+=`REVERSE-OUTLINED FROM: existing draft (${ctx.drafter.words} words)\n`;
+  if(ctx.strategist)o+=`STRATEGY CONTEXT: loaded\n`;
+  o+="\n";
   const acts=T.outliner.acts.slice(0,numSections);
   const beats=pickN(T.outliner.beats,numSections);
   for(let i=0;i<numSections;i++){
     const n=i+1;
-    o+=`${"#".repeat(2)} ${n}. ${acts[i]?acts[i].split("—")[0].trim():"Development"}\n`;
+    o+=`## ${n}. ${acts[i]?acts[i].split("—")[0].trim():"Development"}\n`;
     if(acts[i])o+=`   Purpose: ${acts[i]}\n`;
     o+=`   Key Beat: ${beats[i]}\n`;
-    if(kw[i%kw.length])o+=`   Focus: Develop "${kw[i%kw.length]}"\n`;
-    if(i>0){
-      const tr=T.outliner.transitions[i%T.outliner.transitions.length];
-      o+=`   Transition: ${tr} Section ${n-1}\n`;
-    }
+    if(kw[i%kw.length])o+=`   Focus: "${kw[i%kw.length]}"\n`;
+    if(i>0)o+=`   Transition: ${T.outliner.transitions[i%T.outliner.transitions.length]} Section ${n-1}\n`;
     o+=`   Est. Length: ${Math.floor(Math.random()*300+400)} words\n\n`;
   }
-
-  o+=`\u{1F4DD} NOTES:\n`;
-  o+=`  • Sections ${1}–${Math.ceil(numSections/2)} build tension; ${Math.ceil(numSections/2)+1}–${numSections} resolve it\n`;
+  o+=`NOTES:\n`;
+  o+=`  • Sections 1-${Math.ceil(numSections/2)} build tension; ${Math.ceil(numSections/2)+1}-${numSections} resolve it\n`;
   if(kw.length>=2)o+=`  • "${kw[0]}" and "${kw[1]}" should intersect by the midpoint\n`;
-  o+=`  • Each section should end with a hook that pulls the reader forward\n`;
+  if(ctx.drafter)o+=`  • Outline aligned with themes detected in existing draft\n`;
   o+=`\n→ NEXT: Move to the Drafter to produce full prose for each section.\n`;
   return o;
 }
 
-function runDrafter(brief,existing){
-  const kw=topKW(brief+" "+existing,6);
+function runDrafter(brief,content,ctx){
+  const outlineCtx=ctx.outliner?summarizeForAgent(ctx.outliner.content,500):"";
+  const stratCtx=ctx.strategist?summarizeForAgent(ctx.strategist.content,300):"";
+  const allText=brief+" "+content+" "+outlineCtx+" "+stratCtx;
+  const kw=topKW(allText,6);
   const d=T.drafter;
-  const numParagraphs=Math.max(4,Math.min(8,Math.floor(Math.random()*3)+5));
+  const numP=Math.max(4,Math.min(8,Math.floor(Math.random()*3)+5));
   let paras=[];
-
   paras.push(pick(d.openers));
-
-  for(let i=0;i<numParagraphs-2;i++){
-    let p="";
-    if(i===0){
-      p=pick(d.middles);
-      if(kw.length)p=p.replace(/\bthe\b/i,`the ${pick(kw)}—the`).replace(/—the the/,"—the");
-    }else if(i%3===0){
-      p=buildSceneSentence(kw,brief)+" "+pick(d.middles);
-    }else if(i%3===1){
-      p=pick(d.middles)+" "+buildSceneSentence(kw,brief);
-    }else{
-      const s1=buildSceneSentence(kw,brief);
-      const s2=buildSceneSentence(kw,brief);
-      p=s1+" "+s2;
-    }
-    paras.push(p);
+  for(let i=0;i<numP-2;i++){
+    if(i%3===0)paras.push(pick(d.middles)+" "+buildSentence(kw));
+    else if(i%3===1)paras.push(buildSentence(kw)+" "+pick(d.middles));
+    else paras.push(buildSentence(kw)+" "+buildSentence(kw));
   }
-
   paras.push(pick(d.closers));
-
-  let o=`✍️ DRAFT\n${"=".repeat(50)}\n\n`;
-  o+=paras.join("\n\n");
-  const wc=countWords(paras.join(" "));
-  o+=`\n\n${"- ".repeat(25)}\n`;
-  o+=`[${wc} words | ${paras.length} paragraphs]\n`;
+  let o=`✍️ DRAFT\n${"=".repeat(50)}\n`;
+  if(ctx.outliner||ctx.strategist){
+    o+=`[Context: `;
+    if(ctx.strategist)o+=`strategy (${ctx.strategist.words}w) `;
+    if(ctx.outliner)o+=`outline (${ctx.outliner.words}w) `;
+    o+=`informed this draft]\n`;
+  }
+  o+="\n"+paras.join("\n\n");
+  o+=`\n\n${"- ".repeat(25)}\n[${countWords(paras.join(" "))} words | ${paras.length} paragraphs]\n`;
   o+=`\n→ NEXT: Move to the Editor to refine clarity, tone, and flow.\n`;
   return o;
 }
 
-function runEditor(brief,existing){
-  const sentences=existing.split(/(?<=[.!?])\s+/).filter(s=>s.trim().length>10);
+function runEditor(brief,content,ctx){
+  const sentences=content.split(/(?<=[.!?])\s+/).filter(s=>s.trim().length>10);
   let o=`\u{1F50D} EDITORIAL REVIEW\n${"=".repeat(50)}\n\n`;
-
   if(sentences.length<3){
     o+=`[Insufficient content for a meaningful edit. Write or import content first.]\n\n`;
+    if(ctx.drafter){
+      o+=`TIP: You have content in the Drafter phase (${ctx.drafter.words} words).\n`;
+      o+=`Use the "← Pull from Drafter" button to bring it into the Editor.\n\n`;
+    }
     o+=`GENERAL PRINCIPLES:\n`;
     pickN(T.editor.clarity,3).forEach((c,i)=>{o+=`  ${i+1}. ${c}\n`});
     return o;
   }
+  const wc=countWords(content);
+  o+=`ANALYZED: ${sentences.length} sentences | ${wc} words | ${content.split(/\n\s*\n/).length} paragraphs\n`;
+  if(Object.keys(ctx).length){
+    o+=`CROSS-PHASE CONTEXT: `;
+    Object.values(ctx).forEach(c=>{o+=`${c.icon}${c.name}(${c.words}w) `});
+    o+="\n";
+  }
+  o+="\n";
+  const focus=[];
+  const bl=brief.toLowerCase();
+  if(bl.includes("clarity")||!brief.trim())focus.push("clarity");
+  if(bl.includes("pac")||!brief.trim())focus.push("pacing");
+  if(bl.includes("voice")||bl.includes("tone")||!brief.trim())focus.push("voice");
+  if(bl.includes("struct"))focus.push("structure");
+  if(!focus.length)focus.push("clarity","pacing","voice");
 
-  const wc=countWords(existing);
-  o+=`ANALYZED: ${sentences.length} sentences | ${wc} words | ${existing.split(/\n\s*\n/).length} paragraphs\n\n`;
-
-  const focusAreas=[];
-  if(brief.toLowerCase().includes("clarity")||!brief.trim())focusAreas.push("clarity");
-  if(brief.toLowerCase().includes("pac")||!brief.trim())focusAreas.push("pacing");
-  if(brief.toLowerCase().includes("voice")||brief.toLowerCase().includes("tone")||!brief.trim())focusAreas.push("voice");
-  if(brief.toLowerCase().includes("struct"))focusAreas.push("structure");
-  if(!focusAreas.length)focusAreas.push("clarity","pacing","voice");
-
-  if(focusAreas.includes("clarity")){
+  if(focus.includes("clarity")){
     o+=`\u{1F4AC} CLARITY:\n`;
     pickN(T.editor.clarity,3).forEach((c,i)=>{
       const s=sentences[Math.floor(Math.random()*sentences.length)];
-      const preview=s.length>55?s.substring(0,55)+"…":s;
-      o+=`  ${i+1}. Near “${preview}”\n     → ${c}\n`;
-    });
-    o+="\n";
+      const preview=s.length>50?s.substring(0,50)+"…":s;
+      o+=`  ${i+1}. Near "${preview}"\n     → ${c}\n`;
+    });o+="\n";
   }
-  if(focusAreas.includes("pacing")){
-    o+=`⏱️ PACING:\n`;
-    pickN(T.editor.pacing,3).forEach((p,i)=>{o+=`  ${i+1}. ${p}\n`});
-    o+="\n";
-  }
-  if(focusAreas.includes("voice")){
-    o+=`\u{1F3A4} VOICE & TONE:\n`;
-    pickN(T.editor.voice,3).forEach((v,i)=>{o+=`  ${i+1}. ${v}\n`});
-    o+="\n";
-  }
-  if(focusAreas.includes("structure")){
-    o+=`\u{1F3D7}️ STRUCTURE:\n`;
-    pickN(T.editor.structure,3).forEach((s,i)=>{o+=`  ${i+1}. ${s}\n`});
-    o+="\n";
+  if(focus.includes("pacing")){o+=`⏱️ PACING:\n`;pickN(T.editor.pacing,3).forEach((p,i)=>{o+=`  ${i+1}. ${p}\n`});o+="\n"}
+  if(focus.includes("voice")){o+=`\u{1F3A4} VOICE:\n`;pickN(T.editor.voice,3).forEach((v,i)=>{o+=`  ${i+1}. ${v}\n`});o+="\n"}
+  if(focus.includes("structure")){o+=`\u{1F3D7}️ STRUCTURE:\n`;pickN(T.editor.structure,3).forEach((s,i)=>{o+=`  ${i+1}. ${s}\n`});o+="\n"}
+
+  if(ctx.strategist){
+    const stratKW=topKW(ctx.strategist.content,3);
+    if(stratKW.length){
+      o+=`\u{1F4CE} STRATEGY ALIGNMENT:\n`;
+      o+=`  Key themes from strategy: ${stratKW.join(", ")}\n`;
+      const draftKW=topKW(content,5);
+      const overlap=stratKW.filter(k=>draftKW.includes(k));
+      if(overlap.length)o+=`  Present in draft: ${overlap.join(", ")} ✓\n`;
+      const missing=stratKW.filter(k=>!draftKW.includes(k));
+      if(missing.length)o+=`  Could be strengthened: ${missing.join(", ")}\n`;
+      o+="\n";
+    }
   }
 
-  const avgLen=Math.round(existing.length/sentences.length);
-  const longSentences=sentences.filter(s=>s.length>150).length;
-  const shortSentences=sentences.filter(s=>s.length<40).length;
-  const repeats=topKW(existing,5);
-
+  const avgLen=Math.round(content.length/sentences.length);
   o+=`\u{1F4CA} DIAGNOSTICS:\n`;
-  o+=`  Avg sentence length: ${avgLen} chars`;
-  o+=avgLen>130?" (long — consider breaking some up)":avgLen<50?" (short — some sentences could be combined)":"";
-  o+="\n";
-  o+=`  Long sentences (>150 chars): ${longSentences}\n`;
-  o+=`  Short sentences (<40 chars): ${shortSentences}\n`;
-  o+=`  Sentence length variety: ${longSentences>0&&shortSentences>0?"Good mix":"Could use more variation"}\n`;
-  if(repeats.length)o+=`  Most-used words: ${repeats.join(", ")}\n`;
-
-  o+=`\n→ NEXT: Apply suggestions, then move to the Polisher for final cleanup.\n`;
+  o+=`  Avg sentence: ${avgLen} chars${avgLen>130?" (long)":avgLen<50?" (short)":""}\n`;
+  o+=`  Long (>150): ${sentences.filter(s=>s.length>150).length} | Short (<40): ${sentences.filter(s=>s.length<40).length}\n`;
+  const reps=topKW(content,5);
+  if(reps.length)o+=`  Top words: ${reps.join(", ")}\n`;
+  o+=`\n→ NEXT: Apply suggestions, then move to the Polisher.\n`;
   return o;
 }
 
-function runPolisher(brief,existing){
+function runPolisher(brief,content,ctx){
   let o=`✨ POLISH REPORT\n${"=".repeat(50)}\n\n`;
-  if(countWords(existing)<5){o+=`[Not enough content to polish. Write your draft first.]\n`;return o}
+  if(countWords(content)<5){
+    o+=`[Not enough content to polish.]\n`;
+    if(ctx.drafter||ctx.editor)o+=`TIP: Pull content from ${ctx.editor?"Editor":"Drafter"} first.\n`;
+    return o;
+  }
+  o+=`\u{1F524} GRAMMAR:\n`;pickN(T.polisher.grammar,3).forEach((g,i)=>{o+=`  ${i+1}. ${g}\n`});
+  o+=`\n\u{1F3A8} STYLE:\n`;pickN(T.polisher.style,3).forEach((s,i)=>{o+=`  ${i+1}. ${s}\n`});
+  o+=`\n✅ FINAL CHECKLIST:\n`;pickN(T.polisher.final,4).forEach(f=>{o+=`  □ ${f}\n`});
 
-  o+=`\u{1F524} GRAMMAR:\n`;
-  pickN(T.polisher.grammar,3).forEach((g,i)=>{o+=`  ${i+1}. ${g}\n`});
-  o+=`\n\u{1F3A8} STYLE:\n`;
-  pickN(T.polisher.style,3).forEach((s,i)=>{o+=`  ${i+1}. ${s}\n`});
-  o+=`\n✅ FINAL CHECKLIST:\n`;
-  pickN(T.polisher.final,4).forEach(f=>{o+=`  □ ${f}\n`});
-
-  let polished=existing;
+  let polished=content;
   const origLen=polished.length;
-
   polished=polished.replace(/\b(very|really|quite|rather|somewhat|fairly)\s+/gi,"");
   polished=polished.replace(/\b(in order to)\b/gi,"to");
   polished=polished.replace(/\b(at this point in time)\b/gi,"now");
@@ -538,14 +737,16 @@ function runPolisher(brief,existing){
   polished=polished.replace(/\s+([.,;:!?])/g,"$1");
 
   const removed=origLen-polished.length;
-  if(removed>0){
-    o+=`\n\u{1F9F9} AUTO-CLEANED:\n`;
-    o+=`  Removed ${removed} characters of filler words, redundant phrases, and extra whitespace.\n`;
+  if(removed>0){o+=`\n\u{1F9F9} AUTO-CLEANED: Removed ${removed} characters of filler.\n`}
+
+  if(ctx.strategist){
+    const sk=topKW(ctx.strategist.content,3);
+    const pk=topKW(polished,5);
+    const alignment=sk.filter(k=>pk.includes(k)).length;
+    o+=`\n\u{1F4CE} STRATEGY ALIGNMENT: ${alignment}/${sk.length} key themes present in final text\n`;
   }
 
-  const wc=countWords(polished);
-  o+=`\n${"- ".repeat(25)}\n`;
-  o+=`POLISHED VERSION (${wc} words):\n${"- ".repeat(25)}\n\n`;
+  o+=`\n${"- ".repeat(25)}\nPOLISHED VERSION (${countWords(polished)} words):\n${"- ".repeat(25)}\n\n`;
   o+=polished;
   o+=`\n\n\u{1F389} Your piece is ready for final review!\n`;
   return o;
@@ -559,23 +760,14 @@ function renderSidebar(){
   const list=$("project-list");
   const ids=Object.keys(state.projects).sort((a,b)=>state.projects[b].created-state.projects[a].created);
   $("project-count").textContent=ids.length+" project"+(ids.length!==1?"s":"");
-  if(!ids.length){
-    list.innerHTML=`<div class="empty-state" style="padding:32px"><div class="icon" style="font-size:32px">\u{1F4C1}</div><p style="font-size:13px">No projects yet</p></div>`;
-    return;
-  }
+  if(!ids.length){list.innerHTML=`<div class="empty-state" style="padding:24px"><div style="font-size:28px">\u{1F4C1}</div><p style="font-size:12px">No projects yet</p></div>`;return}
   list.innerHTML=ids.map(id=>{
     const p=state.projects[id];
-    const wc=Object.values(p.phases).reduce((s,ph)=>s+countWords(ph.content),0);
-    const filled=Object.values(p.phases).filter(ph=>ph.content.trim()).length;
-    return`<div class="project-item${state.activeProject===id?" active":""}" data-id="${id}">
-      <div style="flex:1;min-width:0">
-        <div class="project-name" title="${p.name.replace(/"/g,'&quot;')}">${p.name.replace(/</g,'&lt;')}</div>
-        <div class="project-meta">${wc} words · ${filled}/5 phases</div>
-      </div>
-      <button class="del-btn" data-del="${id}" title="Delete">×</button>
-    </div>`;
+    const wc=PHASES.reduce((s,ph)=>{const d=p.phases[ph.id];return s+(d?d.sections.reduce((ss,sec)=>ss+countWords(sec.content),0):0)},0);
+    const filled=PHASES.filter(ph=>{const d=p.phases[ph.id];return d&&d.sections.some(s=>s.content.trim())}).length;
+    return`<div class="project-item${state.activeProject===id?" active":""}" data-id="${id}"><div style="flex:1;min-width:0"><div class="project-name" title="${p.name.replace(/"/g,'&quot;')}">${p.name.replace(/</g,'&lt;')}</div><div class="project-meta">${wc.toLocaleString()}w · ${filled}/5 phases</div></div><button class="del-btn" data-del="${id}" title="Delete">×</button></div>`;
   }).join("");
-  list.querySelectorAll(".project-item").forEach(el=>{
+  $$(".project-item",list).forEach(el=>{
     el.onclick=e=>{
       if(e.target.closest("[data-del]")){confirmDelete(e.target.closest("[data-del]").dataset.del);return}
       state.activeProject=el.dataset.id;save();render();
@@ -589,13 +781,12 @@ function renderTabs(){
   const proj=getProject();
   if(!proj){tabs.innerHTML="";$("progress-fill").style.width="0%";return}
   tabs.innerHTML=PHASES.map(p=>{
-    const has=proj.phases[p.id]&&proj.phases[p.id].content.trim();
-    return`<button class="phase-tab${state.activePhase===p.id?" active":""}${has?" has-content":""}" data-phase="${p.id}"><span class="phase-num">${p.num}</span><span class="phase-icon">${p.icon}</span>${p.name}<span class="phase-dot"></span></button>`;
+    const ph=proj.phases[p.id];
+    const has=ph&&ph.sections.some(s=>s.content.trim());
+    return`<button class="phase-tab${state.activePhase===p.id?" active":""}${has?" has-content":""}" data-phase="${p.id}"><span class="phase-num">${p.num}</span>${p.name}<span class="phase-dot"></span></button>`;
   }).join("");
-  tabs.querySelectorAll(".phase-tab").forEach(el=>{
-    el.onclick=()=>{state.activePhase=el.dataset.phase;save();renderTabs();renderWorkspace()};
-  });
-  const filled=PHASES.filter(p=>proj.phases[p.id]&&proj.phases[p.id].content.trim()).length;
+  $$(".phase-tab",tabs).forEach(el=>{el.onclick=()=>{state.activePhase=el.dataset.phase;save();renderTabs();renderWorkspace();renderContextPanel()}});
+  const filled=PHASES.filter(p=>{const ph=proj.phases[p.id];return ph&&ph.sections.some(s=>s.content.trim())}).length;
   $("progress-fill").style.width=(filled/PHASES.length*100)+"%";
 }
 
@@ -604,38 +795,44 @@ function renderWorkspace(){
   const proj=getProject();
   const title=$("project-title");
   const statsEl=$("stats");
-
   if(!proj){
     title.textContent="No Project Selected";statsEl.textContent="";
-    ws.innerHTML=`<div class="empty-state"><div class="icon">&#9998;</div><p>Create or select a project to begin writing</p><button class="btn btn-primary" id="empty-new-btn">+ New Project</button><span class="hint">or press <span class="kbd">Ctrl+N</span></span></div>`;
+    ws.innerHTML=`<div class="empty-state"><div class="icon">&#9998;</div><p>Create a new project or import existing text to begin</p><div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:center"><button class="btn btn-primary" id="empty-new-btn">+ New Project</button><button class="btn btn-secondary" id="empty-import-btn">&#8679; Import Text</button></div><span class="hint"><span class="kbd">Ctrl+N</span> new · <span class="kbd">Ctrl+I</span> context · <span class="kbd">Ctrl+Enter</span> run</span></div>`;
     $("empty-new-btn").onclick=showNewProjectModal;
+    $("empty-import-btn").onclick=()=>showImportModal(false);
     return;
   }
-
   title.textContent=proj.name;
   const phase=PHASES.find(p=>p.id===state.activePhase);
-  const data=getPhaseData();
+  const phObj=getPhaseObj();
+  const sec=getActiveSection();
   const idx=PHASES.findIndex(p=>p.id===state.activePhase);
   const next=idx<PHASES.length-1?PHASES[idx+1]:null;
   const prev=idx>0?PHASES[idx-1]:null;
+  const multiSection=phObj.sections.length>1;
 
   ws.innerHTML=`
     <div class="agent-header fade-in">
       <div class="agent-info">
-        <h3>${phase.icon} ${phase.name} Agent <span style="font-size:12px;color:var(--fg3);font-weight:400">(Phase ${phase.num}/5)</span></h3>
+        <h3>${phase.icon} ${phase.name} Agent <span class="phase-badge">Phase ${phase.num}/5${getTotalWords()>0?" · "+getTotalWords().toLocaleString()+"w total":""}</span></h3>
         <p>${phase.desc}</p>
       </div>
       <div class="agent-btns">
         <button class="btn btn-primary" id="run-agent">▶ Run ${phase.name}</button>
       </div>
     </div>
+    <div class="section-bar fade-in">
+      <select id="section-select">${phObj.sections.map(s=>`<option value="${s.id}"${s.id===phObj.activeSection?" selected":""}>${s.title.replace(/</g,'&lt;')} (${countWords(s.content)}w)</option>`).join("")}</select>
+      <button class="btn btn-secondary btn-sm" id="add-section" title="Add section">+ Section</button>
+      ${multiSection?`<button class="btn btn-secondary btn-sm" id="rename-section" title="Rename section">Rename</button><button class="btn btn-secondary btn-sm" id="del-section" title="Remove section" style="color:var(--danger)">×</button>`:""}
+    </div>
     <div class="brief-area fade-in">
       <label>${phase.briefLabel}</label>
-      <textarea id="brief" placeholder="Enter instructions for the ${phase.name} agent…">${data.brief.replace(/&/g,"&amp;").replace(/</g,"&lt;")}</textarea>
+      <textarea id="brief" placeholder="Enter instructions for the ${phase.name} agent…">${(sec?sec.brief:"").replace(/&/g,"&amp;").replace(/</g,"&lt;")}</textarea>
     </div>
     <div id="editor-container" class="fade-in">
-      <div id="editor-label"><span>${phase.name} Output</span><span id="wc"></span></div>
-      <textarea id="editor" placeholder="Agent output will appear here. You can also type directly…">${data.content.replace(/&/g,"&amp;").replace(/</g,"&lt;")}</textarea>
+      <div id="editor-label"><span>${phase.name}: ${(sec?sec.title:"").replace(/</g,'&lt;')}</span><span id="wc"></span></div>
+      <textarea id="editor" placeholder="Agent output will appear here. You can also type directly…">${(sec?sec.content:"").replace(/&/g,"&amp;").replace(/</g,"&lt;")}</textarea>
     </div>
     <div class="chain-bar fade-in">
       ${prev?`<button class="btn btn-secondary btn-sm" id="chain-prev">← Pull from ${prev.name}</button>`:""}
@@ -647,72 +844,95 @@ function renderWorkspace(){
   const briefEl=ws.querySelector("#brief");
   const editorEl=ws.querySelector("#editor");
   const runBtn=ws.querySelector("#run-agent");
+  const secSelect=ws.querySelector("#section-select");
 
   function updateStats(){
+    if(!sec)return;
     const wc=countWords(editorEl.value);
-    const cc=editorEl.value.length;
-    $("wc").textContent=`${wc.toLocaleString()} words · ${cc.toLocaleString()} chars`;
-    statsEl.textContent=`${phase.name} · ${wc.toLocaleString()} words`;
+    $("wc").textContent=`${wc.toLocaleString()} words · ${editorEl.value.length.toLocaleString()} chars`;
+    statsEl.textContent=`${phase.name} · ${wc.toLocaleString()}w`;
   }
   updateStats();
 
-  let saveTimer;
-  function debouncedSave(){clearTimeout(saveTimer);saveTimer=setTimeout(save,300)}
-  briefEl.oninput=()=>{data.brief=briefEl.value;debouncedSave()};
-  editorEl.oninput=()=>{data.content=editorEl.value;debouncedSave();updateStats()};
-
+  let saveT;
+  function dsave(){clearTimeout(saveT);saveT=setTimeout(save,300)}
+  briefEl.oninput=()=>{if(sec)sec.brief=briefEl.value;dsave()};
+  editorEl.oninput=()=>{if(sec){sec.content=editorEl.value}dsave();updateStats()};
   editorEl.addEventListener("keydown",e=>{
-    if(e.key==="Tab"){
-      e.preventDefault();
-      const s=editorEl.selectionStart,en=editorEl.selectionEnd;
-      editorEl.value=editorEl.value.substring(0,s)+"\t"+editorEl.value.substring(en);
-      editorEl.selectionStart=editorEl.selectionEnd=s+1;
-      data.content=editorEl.value;debouncedSave();
-    }
+    if(e.key==="Tab"){e.preventDefault();const s=editorEl.selectionStart,en=editorEl.selectionEnd;editorEl.value=editorEl.value.substring(0,s)+"\t"+editorEl.value.substring(en);editorEl.selectionStart=editorEl.selectionEnd=s+1;if(sec)sec.content=editorEl.value;dsave()}
   });
+
+  secSelect.onchange=()=>{phObj.activeSection=secSelect.value;save();renderWorkspace()};
+  ws.querySelector("#add-section").onclick=()=>{
+    const ns=makeSection("Section "+(phObj.sections.length+1));
+    phObj.sections.push(ns);phObj.activeSection=ns.id;save();renderWorkspace();renderTabs();
+  };
+  const renameBtn=ws.querySelector("#rename-section");
+  if(renameBtn)renameBtn.onclick=()=>{
+    const newName=prompt("Section name:",sec?sec.title:"");
+    if(newName&&newName.trim()&&sec){sec.title=newName.trim();save();renderWorkspace()}
+  };
+  const delSecBtn=ws.querySelector("#del-section");
+  if(delSecBtn)delSecBtn.onclick=()=>{
+    if(phObj.sections.length<=1)return;
+    if(!confirm(`Delete section "${sec?sec.title:""}"?`))return;
+    phObj.sections=phObj.sections.filter(s=>s.id!==(sec?sec.id:""));
+    phObj.activeSection=phObj.sections[0]?phObj.sections[0].id:"";
+    save();renderWorkspace();renderTabs();
+  };
 
   runBtn.onclick=()=>{
     runBtn.textContent="⏳ Running…";runBtn.classList.add("running");runBtn.disabled=true;
     setTimeout(()=>{
-      const result=agents[state.activePhase](data.brief,data.content);
-      editorEl.value=result;data.content=result;save();updateStats();
+      const ctx=gatherContext(state.activePhase);
+      const result=agents[state.activePhase](sec?sec.brief:"",sec?sec.content:"",ctx);
+      editorEl.value=result;if(sec)sec.content=result;save();updateStats();
       editorEl.classList.remove("fade-in");void editorEl.offsetWidth;editorEl.classList.add("fade-in");
       runBtn.textContent=`▶ Run ${phase.name}`;runBtn.classList.remove("running");runBtn.disabled=false;
-      renderTabs();
-      toast(`${phase.name} agent complete`);
-    },400+Math.random()*300);
+      renderTabs();renderContextPanel();
+      toast(`${phase.name} complete`);
+    },400+Math.random()*400);
   };
 
   const prevBtn=ws.querySelector("#chain-prev");
   if(prevBtn)prevBtn.onclick=()=>{
-    const pd=proj.phases[prev.id];
-    if(!pd||!pd.content.trim()){toast("No content in "+prev.name);return}
+    const prevPh=proj.phases[prev.id];
+    const prevContent=prevPh.sections.map(s=>s.content).filter(Boolean).join("\n\n");
+    if(!prevContent.trim()){toast("No content in "+prev.name);return}
     if(editorEl.value.trim()&&!confirm(`Replace current content with ${prev.name} output?`))return;
-    editorEl.value=pd.content;data.content=pd.content;save();updateStats();
+    editorEl.value=prevContent;if(sec)sec.content=prevContent;save();updateStats();renderTabs();
     toast(`Pulled from ${prev.name}`);
   };
-
   const nextBtn=ws.querySelector("#chain-next");
   if(nextBtn)nextBtn.onclick=()=>{
-    if(!data.content.trim()){toast("Nothing to send");return}
-    proj.phases[next.id].content=data.content;save();
+    if(!sec||!sec.content.trim()){toast("Nothing to send");return}
+    const nextPh=proj.phases[next.id];
+    if(nextPh.sections.length===1&&!nextPh.sections[0].content.trim()){
+      nextPh.sections[0].content=sec.content;
+    }else{
+      const ns=makeSection(sec.title+" (from "+phase.name+")");
+      ns.content=sec.content;nextPh.sections.push(ns);nextPh.activeSection=ns.id;
+    }
     state.activePhase=next.id;save();render();
     toast(`Sent to ${next.name}`);
   };
-
   ws.querySelector("#clear-editor").onclick=()=>{
     if(editorEl.value.trim()&&!confirm("Clear editor content?"))return;
-    editorEl.value="";data.content="";save();updateStats();renderTabs();
+    editorEl.value="";if(sec)sec.content="";save();updateStats();renderTabs();renderContextPanel();
   };
 }
 
-function render(){renderSidebar();renderTabs();renderWorkspace()}
+function render(){renderSidebar();renderTabs();renderWorkspace();renderContextPanel()}
 
-/* ===================== GLOBAL EVENTS ===================== */
+/* ===================== EVENTS ===================== */
 
 $("new-project-btn").onclick=showNewProjectModal;
+$("import-project-btn").onclick=()=>showImportModal(false);
+$("import-btn").onclick=()=>{if(getProject())showImportModal(true);else showImportModal(false)};
 $("toggle-sidebar").onclick=()=>$("sidebar").classList.toggle("collapsed");
 $("export-btn").onclick=exportProject;
+$("ctx-toggle").onclick=()=>{state.ctxOpen=!state.ctxOpen;$("context-panel").classList.toggle("open",state.ctxOpen);save();renderContextPanel()};
+$("ctx-close").onclick=()=>{state.ctxOpen=false;$("context-panel").classList.remove("open");save()};
 $("theme-toggle").onclick=()=>{
   state.theme=state.theme==="light"?"dark":"light";
   if(state.theme==="dark")document.documentElement.setAttribute("data-theme","dark");
@@ -722,24 +942,27 @@ $("theme-toggle").onclick=()=>{
 };
 
 document.addEventListener("keydown",e=>{
-  const mod=e.ctrlKey||e.metaKey;
-  if(mod&&e.key==="n"){e.preventDefault();showNewProjectModal()}
-  if(mod&&e.key==="b"){e.preventDefault();$("sidebar").classList.toggle("collapsed")}
-  if(mod&&e.key==="d"){e.preventDefault();$("theme-toggle").click()}
-  if(mod&&e.key==="e"){e.preventDefault();exportProject()}
-  if(mod&&e.key==="Enter"){e.preventDefault();const r=$("run-agent");if(r&&!r.disabled)r.click()}
-  if(mod&&!e.shiftKey&&(e.key==="ArrowRight"||e.key==="ArrowLeft")){
+  if(e.key==="Escape"){hideModal();return}
+  const mod=e.ctrlKey||e.metaKey;if(!mod)return;
+  if(e.key==="n"){e.preventDefault();showNewProjectModal()}
+  if(e.key==="b"){e.preventDefault();$("sidebar").classList.toggle("collapsed")}
+  if(e.key==="d"){e.preventDefault();$("theme-toggle").click()}
+  if(e.key==="e"){e.preventDefault();exportProject()}
+  if(e.key==="i"&&!e.shiftKey){e.preventDefault();$("ctx-toggle").click()}
+  if(e.key==="Enter"){e.preventDefault();const r=$("run-agent");if(r&&!r.disabled)r.click()}
+  if(!e.shiftKey&&(e.key==="ArrowRight"||e.key==="ArrowLeft")){
     if(!getProject())return;
     e.preventDefault();
     const idx=PHASES.findIndex(p=>p.id===state.activePhase);
-    const next=e.key==="ArrowRight"?Math.min(idx+1,PHASES.length-1):Math.max(idx-1,0);
-    if(next!==idx){state.activePhase=PHASES[next].id;save();renderTabs();renderWorkspace()}
+    const ni=e.key==="ArrowRight"?Math.min(idx+1,PHASES.length-1):Math.max(idx-1,0);
+    if(ni!==idx){state.activePhase=PHASES[ni].id;save();renderTabs();renderWorkspace();renderContextPanel()}
   }
 });
 
 /* Init */
 load();
 if(state.theme==="dark")$("theme-toggle").innerHTML="&#9788;";
+if(state.ctxOpen)$("context-panel").classList.add("open");
 render();
 
 })();
